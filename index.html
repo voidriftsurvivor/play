@@ -311,7 +311,7 @@ function profR(){const v=AV[PAV],ok=avOk(PAV),cur=PAV==(S.av|0);
 function nameSave(){const e=$('nmi'),v=(e.value||'').trim().replace(/\s+/g,' ');if(v.length<3)return toast('Name needs 3 to 14 characters');if(!/^[A-Za-z0-9 _.-]+$/.test(v))return toast('Use letters, numbers, spaces, _ . -');S.name=v;PED=0;save();rm();profR();toast('Name changed')}
 
 /* ---------- store readiness: config, purchases, backup, drop rates ---------- */
-const CFG={ADS:false,IAP:false,SUPPORT:'mailto:support@example.com',PRIVACY:'privacy.html',TERMS:'terms.html',VER:'1.0.0'};
+const CFG={ADS:false,IAP:false,SUPPORT:'mailto:voidriftsurvivor@gmail.com',PRIVACY:'privacy.html',TERMS:'terms.html',VER:'1.0.0'};
 const SKU={af:'ad_free_pass',st:'rift_stipend',sg:'surge_card',bp1:'rift_pass_epic',bp2:'rift_pass_legendary'};
 async function iap(sku,ok,consume=1){/*TESTIAP*/
  if(!CFG.IAP||!window.getDigitalGoodsService||!window.PaymentRequest)return toast('Purchases are not available yet');
