@@ -97,6 +97,11 @@ h2{margin:0;background:linear-gradient(#ffd84a,#f3a912);border:3px solid #000;bo
 #tsp .rg{position:fixed;border:3px solid #ffd23a;border-radius:14px;box-shadow:0 0 18px #ffd23a,inset 0 0 12px #ffd23a88;animation:tpl 1s ease-in-out infinite;pointer-events:none}@keyframes tpl{50%{transform:scale(1.05);opacity:.7}}
 #tsp .bb{position:fixed;left:50%;transform:translateX(-50%);width:min(88vw,340px);background:#241446;border:3px solid #ffd23a;border-radius:16px;padding:12px 14px;text-align:center;color:#fff;font-size:16px;line-height:1.35;pointer-events:auto;box-shadow:0 6px 24px #000a}
 #tsp b{display:inline}#tsp .bb button{margin-top:8px;background:none;border:none;color:#b9a8e8;font-size:12px;text-decoration:underline;padding:4px}
+#bld{position:fixed;inset:0;z-index:9400;display:none;flex-direction:column;align-items:center;justify-content:center;color:#fff;font-family:system-ui,sans-serif;text-align:center;padding:0 24px;transition:opacity .4s}#bld.out{opacity:0;pointer-events:none}
+#bld .bt1{font-size:clamp(28px,9vw,42px);font-weight:900;letter-spacing:3px;text-shadow:0 0 18px #fff8,0 3px 0 #0008}#bld .bt2{font-size:18px;color:#ffd23a;letter-spacing:4px;margin-top:4px;text-transform:uppercase}
+#bld canvas{position:relative;inset:auto;width:130px;height:130px;margin:26px 0 8px;animation:bhb .6s ease-in-out infinite alternate;filter:drop-shadow(0 8px 10px #000a)}@keyframes bhb{to{transform:translateY(-10px)}}
+#bld .bbr{width:min(70vw,280px);height:12px;border-radius:8px;background:#0008;border:2px solid #fff6;overflow:hidden}#bld .bbr i{display:block;width:0;height:100%;background:linear-gradient(90deg,#4df,#b6f,#f4a);transition:width 1.4s linear}
+#bld .bt3{margin-top:10px;font-size:13px;letter-spacing:3px;color:#dde}#bld .bt4{margin-top:22px;font-size:15px;color:#ffd9a0;max-width:300px}#bld .bt5{margin-top:12px;font-size:13px;color:#cbd;max-width:300px;min-height:36px}
 #tskb{position:fixed;left:50%;bottom:10px;transform:translateX(-50%);z-index:60;background:#0008;color:#cbd;border:1px solid #fff4;border-radius:14px;font-size:12px;padding:6px 14px;display:none}
 #ld{position:fixed;inset:0;z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 38%,#2a1458 0,#120a2a 55%,#07040f 100%);color:#fff;font-family:system-ui,sans-serif;transition:opacity .5s;overflow:hidden}#ld.out{opacity:0;pointer-events:none}
 #ld .rf{position:absolute;left:50%;top:38%;width:min(120vw,620px);height:min(120vw,620px);transform:translate(-50%,-50%);border-radius:50%;background:conic-gradient(from 0deg,#b6f0,#b6f8,#4df0,#4df6,#f4a0,#b6f8,#b6f0);-webkit-mask:radial-gradient(circle,transparent 38%,#000 40%,#000 44%,transparent 46%);mask:radial-gradient(circle,transparent 38%,#000 40%,#000 44%,transparent 46%);animation:ldsp 6s linear infinite;filter:blur(1px)}
@@ -335,16 +340,13 @@ function oddsWin(){const ch=S.chap,w=[60-ch*.5,28,10+ch*.2,3+ch*.1],pc=(a,b)=>{c
  <b>Daily Rewards day 7</b>: guaranteed ${RW(3)}.<br><b>Outpost &amp; Quick Haul</b>: ${RW(0)} gear only.<br><b>Rift Pass, 7-Day Challenge final chest</b>: ${SW} ${RW(3)}.<br><br><small>Odds are shown for your current chapter and may change as you progress. Gear of the same type can be merged (3 into 1) to a higher rarity.</small></div>
  <button class="btn sm x" onclick="closePop()">✕</button>`;$('pop').classList.add('on')}
 function setWin(){const T=(k,l)=>`<div class="r"><span>${l}</span><div class="tg2 ${S[k]?'on':''}" onclick="S['${k}']=S['${k}']?0:1;save();setWin()"></div></div>`;
- $('pc').innerHTML=`<div class="ban t" style="margin:0">Player Details</div><div class="qtabs" style="margin:8px 0 0"><div class="${''}" onclick="profWin()">Profile</div><div class="${'on'}" onclick="setWin()">Settings</div></div><div class="sg2" style="margin-top:12px">${T('snd','🔊 Sound')}${T('mus','🎵 Music')}<div class="r"><span>🎼 Music style</span><button class="btn sm gb" onclick="S.mst=(S.mst|0)^1;save();setWin()">${MSN[S.mst|0]}</button></div></div><div class="pd" style="font-size:12px;color:#c9c2ee;background:#1b2036;border-radius:8px;padding:6px;margin-top:10px;width:100%;box-sizing:border-box" onclick="copyId()">Player ID: ${pidGet()}<br>Tap to copy</div><div class="sbt" style="flex-wrap:wrap"><button class="btn" onclick="oddsWin()">Drop Rates</button><button class="btn" onclick="bkWin()">Backup</button></div><div class="sbt"><button class="btn" onclick="openUrl(CFG.SUPPORT)">Support</button><button class="btn" onclick="openUrl(CFG.TERMS)">Terms</button><button class="btn" onclick="openUrl(CFG.PRIVACY)">Privacy</button></div><div class="qtm" style="margin-top:8px">v${CFG.VER}</div><button class="btn sm x" onclick="closePop()">✕</button>`;$('pop').classList.add('on')}
+ $('pc').innerHTML=`<div class="ban t" style="margin:0">Player Details</div><div class="qtabs" style="margin:8px 0 0"><div class="${''}" onclick="profWin()">Profile</div><div class="${'on'}" onclick="setWin()">Settings</div></div><div class="sg2" style="margin-top:12px">${T('snd','🔊 Sound')}${T('mus','🎵 Music')}</div><div class="pd" style="font-size:12px;color:#c9c2ee;background:#1b2036;border-radius:8px;padding:6px;margin-top:10px;width:100%;box-sizing:border-box" onclick="copyId()">Player ID: ${pidGet()}<br>Tap to copy</div><div class="sbt" style="flex-wrap:wrap"><button class="btn" onclick="oddsWin()">Drop Rates</button><button class="btn" onclick="bkWin()">Backup</button></div><div class="sbt"><button class="btn" onclick="openUrl(CFG.SUPPORT)">Support</button><button class="btn" onclick="openUrl(CFG.TERMS)">Terms</button><button class="btn" onclick="openUrl(CFG.PRIVACY)">Privacy</button></div><div class="qtm" style="margin-top:8px">v${CFG.VER}</div><button class="btn sm x" onclick="closePop()">✕</button>`;$('pop').classList.add('on')}
 
 /* ---------- music (procedural, original, no audio files) ---------- */
 const mf=m=>440*Math.pow(2,(m-69)/12),mn=null;
-const MT=[{menu:{bpm:92,bars:[[40,1],[36,0],[43,0],[38,0]],loop:4},battle:{bpm:128,bars:[[40,1],[36,0],[43,0],[38,0]],loop:8},boss:{bpm:152,bars:[[40,1],[40,1],[36,0],[35,0]],loop:8}},
- {menu:{bpm:72,bars:[[38,1],[34,0],[41,0],[36,0]],loop:4},battle:{bpm:112,bars:[[38,1],[34,0],[41,0],[36,0]],loop:8},boss:{bpm:144,bars:[[38,1],[38,1],[34,0],[33,0]],loop:8}}];
-const MSN=['Synthwave','Epic'];
-const LA=[[83,mn,mn,81,mn,79,mn,76,mn,mn,79,mn,81,mn,83,mn],[84,mn,mn,83,mn,79,mn,76,mn,mn,79,mn,83,mn,84,mn],[83,mn,mn,79,mn,74,mn,79,mn,mn,83,mn,86,mn,83,mn],[81,mn,mn,78,mn,74,mn,78,mn,mn,81,mn,83,mn,86,mn]];
+const MT={menu:{bpm:100,bars:[[48,0],[43,0],[45,1],[41,0]],loop:8},battle:{bpm:112,bars:[[38,1],[34,0],[41,0],[36,0]],loop:8}};
 const LB=[[74,mn,mn,mn,77,mn,mn,mn,81,mn,mn,mn,79,mn,77,mn],[82,mn,mn,mn,81,mn,mn,mn,77,mn,mn,mn,74,mn,77,mn],[81,mn,mn,mn,84,mn,mn,mn,89,mn,mn,mn,86,mn,84,mn],[79,mn,mn,mn,84,mn,mn,mn,83,mn,81,mn,79,mn,76,mn]];
-const AA=[0,1,2,3,2,1,2,3,0,1,2,3,2,1,3,2],RA=[0,mn,0,mn,3,mn,0,mn,-2,mn,0,mn,7,mn,6,mn];
+const LM=[[79,mn,mn,mn,mn,mn,76,mn,79,mn,84,mn,mn,mn,83,mn],[83,mn,mn,mn,mn,mn,79,mn,83,mn,86,mn,mn,mn,84,mn],[81,mn,mn,mn,mn,mn,76,mn,81,mn,84,mn,mn,mn,81,mn],[77,mn,81,mn,84,mn,mn,mn,81,mn,77,mn,79,mn,mn,mn]];
 function mNoise(X){if(X._nb)return X._nb;const b=X.createBuffer(1,X.sampleRate,X.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return X._nb=b}
 function mBus(X,out,bpm){let B=X._B;if(!B){const m=X.createGain(),dr=X.createGain(),e=X.createGain(),rv=X.createConvolver(),rg=X.createGain(),dl=X.createDelay(1.5),fb=X.createGain(),dg=X.createGain(),ds=X.createGain();
   const L=Math.floor(X.sampleRate*1.6),ib=X.createBuffer(2,L,X.sampleRate);for(let c=0;c<2;c++){const d=ib.getChannelData(c);for(let k=0;k<L;k++)d[k]=(Math.random()*2-1)*Math.pow(1-k/L,2.6)}rv.buffer=ib;rg.gain.value=.3;ds.gain.value=.16;fb.gain.value=.36;dg.gain.value=.5;
@@ -356,43 +358,35 @@ function mNote(X,o2,f,t,dur,ty,vol,lp,att,o){o=o||{};att=att||.012;const g=X.cre
 function mKick(X,B,t,v,duck){const o=X.createOscillator(),g=X.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.13);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+.26);o.connect(g);g.connect(B.dr);o.start(t);o.stop(t+.3);if(duck){B.m.gain.setValueAtTime(.42,t);B.m.gain.linearRampToValueAtTime(1,t+.2)}}
 function mTom(X,B,t,v,f0,d){const o=X.createOscillator(),g=X.createGain();o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f0*.5,t+d*.6);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(B.dr);o.start(t);o.stop(t+d+.05)}
 function mNz(X,B,t,v,hp,d,bp2){const s2=X.createBufferSource(),g=X.createGain(),h=X.createBiquadFilter();s2.buffer=mNoise(X);h.type=bp2?'bandpass':'highpass';h.frequency.value=hp;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);s2.connect(h);h.connect(g);g.connect(B.dr);s2.start(t);s2.stop(t+d+.03)}
-function mStep(X,out,st,mode,step,t,sd){const T=MT[st][mode],B=mBus(X,out,T.bpm),M=B.m,bar=(step>>4)%T.loop,bi=T.bars[bar%4],s2=step&15,r=bi[0],th=bi[1]?3:4,lead=bar>=4,L16=sd*16;
- if(st==0){
-  if(mode=='menu'){if(s2==0){[12,12+th,19,24].forEach(k=>mNote(X,M,mf(r+k),t,L16*1.02,'sawtooth',.05,1400,.9,{sw:1}));mNote(X,M,mf(r),t,L16,'sine',.14,200,.3)}
-   if(!(s2&1))mNote(X,M,mf(r+[24,24+th,31,36][[0,1,2,1][(s2>>1)&3]]),t,sd*4,'triangle',.05,2600,.02,{ec:.7});return}
-  if(mode=='battle'){if(!(s2&3))mKick(X,B,t,.55,1);if(s2==4||s2==12){mNz(X,B,t,.2,1900,.16,1);mNz(X,B,t,.1,3500,.06)}if(s2%8==6)mNz(X,B,t,.08,7000,.14);else if(s2%4==2)mNz(X,B,t,.07,7500,.05);
-   mNote(X,M,mf(r+((s2%8==3||s2%8==7)?12:0)),t,sd*1.5,'sawtooth',.16,380+(s2&1?0:140));
-   if(s2==0)[12,12+th,19].forEach(k=>mNote(X,M,mf(r+k+12),t,L16*.92,'sawtooth',.05,2000,.05,{sw:1}));
-   mNote(X,M,mf(r+[24,24+th,31,36][AA[s2]&3]),t,sd*.9,'sawtooth',.03,3200,.005,{ec:.9});
-   if(lead){const n=LA[bar%4][s2];if(n)mNote(X,M,mf(n),t,sd*2.6,'sawtooth',.06,3800,.015,{sw:1,ec:.5})}return}
-  if(!(s2&3))mKick(X,B,t,.6,1);if(s2==10)mKick(X,B,t,.35,1);if(s2==4||s2==12){mNz(X,B,t,.24,1800,.18,1);mNz(X,B,t,.12,3000,.07)}mNz(X,B,t,s2%4==2?.09:.04,7500,.04);if(s2>=12&&bar%4==3)mTom(X,B,t,.3,200-(s2-12)*20,.15);
-  mNote(X,M,mf(r+((s2&3)==3?24:12)),t,sd*.9,'sawtooth',.15,420);if(s2==0||s2==3||s2==6||s2==10)[24,24+th,31].forEach(k=>mNote(X,M,mf(r+k),t,sd*1.8,'sawtooth',.035,1900,.01,{sw:1}));
-  mNote(X,M,mf(r+36+(AA[s2]&1)*th),t,sd*.8,'square',.018,2800,.005,{ec:.8});
-  if(lead){const k=RA[s2];if(k!=null)mNote(X,M,mf(r+24+k+(k==3&&!bi[1]?1:0)),t,sd*1.7,'sawtooth',.06,3000,.01,{sw:1,ec:.4})}return}
- if(mode=='menu'){if(s2==0){[12,12+th,19,24].forEach(k=>mNote(X,M,mf(r+k),t,L16*1.02,'sawtooth',.06,1100,1.4,{sw:1}));mNote(X,M,mf(r-12),t,L16,'sine',.14,160,.5)}
-   if(!(s2&1)&&s2%4==0)mNote(X,M,mf(r+[36,31,36+th,28+th][(s2>>2)&3]+(bar%2?0:0)),t,sd*7,'triangle',.07,3400,.005,{ec:.8});return}
- if(mode=='battle'){if(s2==0||s2==8)mTom(X,B,t,.7,95,.45);if(s2==10)mTom(X,B,t,.4,80,.3);if(s2==6||s2==14)mTom(X,B,t,.22,140,.2);if(s2==8)mNz(X,B,t,.12,1500,.3,1);
-   if(s2==0)[0,th,7].forEach(k=>mNote(X,M,mf(r+12+k),t,L16*1.03,'sawtooth',.06,1300,.5,{sw:1}));
-   if(s2%2==0)mNote(X,M,mf(r+[24,31,24+th,31,24,36,31,24+th][(s2>>1)&7]),t,sd*1.1,'sawtooth',.045+(s2%8==0?.025:0),1700,.004);
-   if(s2==0||s2==6||s2==10)[12,12+th,19].forEach(k=>mNote(X,M,mf(r+k+12),t,sd*1.6,'sawtooth',.05,1400,.04,{sw:1}));
-   if(lead){const n=LB[bar%4][s2];if(n)mNote(X,M,mf(n),t,sd*(s2%8?3:6),'sawtooth',.07,1900,.07,{sw:1,vib:9,ec:.2})}
-   if(s2==0&&bar%4==0)mNote(X,M,mf(r-12),t,L16*4,'sine',.1,180,.4);return}
- if(s2%4==0)mTom(X,B,t,.62,100,.3);if(s2%4==2)mTom(X,B,t,.4,120,.18);if(s2==4||s2==12){mNz(X,B,t,.22,1600,.2,1);mTom(X,B,t,.5,150,.15)}if(s2==14)mTom(X,B,t,.3,180,.12);
- mNote(X,M,mf(r+((s2&3)==3?12:0)),t,sd*.85,'sawtooth',.13,360);
- if(!(s2&1)||s2==15)[12,12+(s2%4?7:th)].forEach(k=>mNote(X,M,mf(r+k+12),t,sd*.9,'sawtooth',.035,1500,.008,{sw:1}));
- if(s2==0)mNote(X,M,mf(r+12),t,L16,'sawtooth',.045,1000,.6,{sw:1});
- if(lead){const k=RA[s2];if(k!=null)mNote(X,M,mf(r+24+k+(k==3&&!bi[1]?1:0)),t,sd*1.7,'sawtooth',.07,2300,.012,{sw:1,ec:.2})}}
+function mPiano(X,o2,f,t,dur,vol,ec){const g=X.createGain(),fl=X.createBiquadFilter();fl.type='lowpass';fl.frequency.value=Math.min(6000,f*7);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.006);g.gain.exponentialRampToValueAtTime(.0008,t+dur);fl.connect(g);g.connect(o2);
+ if(ec){const sg=X.createGain();sg.gain.value=ec;g.connect(sg);sg.connect(X._B.e)}
+ [[f,'triangle',1],[f*2,'sine',.3],[f*3,'sine',.1]].forEach(a=>{const q=X.createOscillator(),h=X.createGain();q.type=a[1];q.frequency.value=a[0];h.gain.value=a[2];q.connect(h);h.connect(fl);q.start(t);q.stop(t+dur+.05)})}
+function mBell(X,o2,f,t,dur,vol){const g=X.createGain();g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.004);g.gain.exponentialRampToValueAtTime(.0008,t+dur);g.connect(o2);const sg=X.createGain();sg.gain.value=.6;g.connect(sg);sg.connect(X._B.e);[[f,1],[f*2.76,.3],[f*5.4,.08]].forEach(a=>{const q=X.createOscillator(),h=X.createGain();q.type='sine';q.frequency.value=a[0];h.gain.value=a[1];q.connect(h);h.connect(g);q.start(t);q.stop(t+dur+.05)})}
+function mStep(X,out,mode,step,t,sd){const T=MT[mode],B=mBus(X,out,T.bpm),M=B.m,bar=(step>>4)%T.loop,bi=T.bars[bar%4],s2=step&15,r=bi[0],th=bi[1]?3:4,lead=bar>=4,L16=sd*16;
+ if(mode=='menu'){
+  if(s2==0){[12,12+th,19].forEach(k=>mNote(X,M,mf(r+k),t,L16*1.04,'sawtooth',.05,1250,.9,{sw:1,vib:5}));mPiano(X,M,mf(r-12),t,2.2,.16);mPiano(X,M,mf(r),t,1.6,.1)}
+  if(s2==8)mPiano(X,M,mf(r+7-12),t,1.3,.1);
+  if(!(s2&1)){const k=[12,19,16+(th==3?-1:0),24][0];const seq=[0,2,1,2,3,2,1,2][(s2>>1)&7],ch=[r+12,r+12+th,r+19,r+24][seq];mPiano(X,M,mf(ch),t,sd*5,.075+(s2%8==0?.02:0),.25)}
+  if(!(s2&3)&&s2%8==0)mKick(X,B,t,.22,0);if(s2==4||s2==12)mNz(X,B,t,.07,1500,.1,1);if(!(s2&1))mNz(X,B,t,s2%4==2?.035:.018,6500,.04);
+  if(lead){const n=LM[bar%4][s2];if(n){mPiano(X,M,mf(n),t,sd*5,.1,.4);mBell(X,M,mf(n+12),t,sd*7,.035)}}
+  if(s2==0&&bar%4==0&&lead)mBell(X,M,mf(r+36),t,2.5,.03);return}
+ if(s2==0||s2==8)mTom(X,B,t,.7,95,.45);if(s2==10)mTom(X,B,t,.4,80,.3);if(s2==6||s2==14)mTom(X,B,t,.22,140,.2);if(s2==8)mNz(X,B,t,.12,1500,.3,1);
+ if(s2==0)[0,th,7].forEach(k=>mNote(X,M,mf(r+12+k),t,L16*1.03,'sawtooth',.06,1300,.5,{sw:1}));
+ if(s2%2==0)mNote(X,M,mf(r+[24,31,24+th,31,24,36,31,24+th][(s2>>1)&7]),t,sd*1.1,'sawtooth',.045+(s2%8==0?.025:0),1700,.004);
+ if(s2==0||s2==6||s2==10)[12,12+th,19].forEach(k=>mNote(X,M,mf(r+k+12),t,sd*1.6,'sawtooth',.05,1400,.04,{sw:1}));
+ if(lead){const n=LB[bar%4][s2];if(n)mNote(X,M,mf(n),t,sd*(s2%8?3:6),'sawtooth',.07,1900,.07,{sw:1,vib:9,ec:.2})}
+ if(s2==0&&bar%4==0)mNote(X,M,mf(r-12),t,L16*4,'sine',.1,180,.4)}
 let MU={mode:'menu',step:0,next:0,iv:0},MM=null;
 function musInit(){AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(!MM){MM=AC.createGain();const c=AC.createDynamicsCompressor();MM.connect(c);c.connect(AC.destination);MM.gain.value=0}if(!MU.iv)MU.iv=setInterval(musTick,70)}
 function musKick(){try{musInit();if(AC.state!='running')AC.resume()}catch(e){}}
 ['click','touchend','pointerup','keydown'].forEach(e=>document.addEventListener(e,musKick,true));
 document.addEventListener('visibilitychange',()=>{try{if(!AC)return;document.hidden?AC.suspend():(S.mus&&AC.resume())}catch(e){}});
-const musMode=()=>G&&!G.over?((G.boss||G.swT>0)&&!G.tut?'boss':'battle'):'menu';
+const musMode=()=>G&&!G.over?'battle':'menu';
 function musTick(){if(!AC||!MM||AC.state!='running')return;const want=S.mus?1:0;MM.gain.setTargetAtTime(want*.8,AC.currentTime,.25);if(!want){MU.next=0;return}
- if(!MU.next||MU.next<AC.currentTime-.3)MU.next=AC.currentTime+.08;const st=S.mst|0;
- while(MU.next<AC.currentTime+.3){const m=musMode();if((m!=MU.mode&&((MU.step&15)==0||MU.mode=='menu'||m=='menu'))||MU.st!==st){MU.mode=m;MU.step=0;MU.st=st}const sd=60/MT[st][MU.mode].bpm/4;mStep(AC,MM,st,MU.mode,MU.step,MU.next,sd);MU.next+=sd;MU.step++}}
+ if(!MU.next||MU.next<AC.currentTime-.3)MU.next=AC.currentTime+.08;
+ while(MU.next<AC.currentTime+.3){const m=musMode();if(m!=MU.mode&&((MU.step&15)==0||MU.mode=='menu'||m=='menu')){MU.mode=m;MU.step=0}const sd=60/MT[MU.mode].bpm/4;mStep(AC,MM,MU.mode,MU.step,MU.next,sd);MU.next+=sd;MU.step++}}
 function musStinger(win){try{if(!AC||!MM||!S.mus)return;const B=mBus(AC,MM,100),t=AC.currentTime+.05,N=win?[60,64,67,72,76]:[69,65,62,57];N.forEach((m,i)=>mNote(AC,B.m,mf(m),t+i*(win?.11:.2),win?.6:.8,'sawtooth',.1,2400,.01,{sw:1,ec:.3}))}catch(e){}}
-async function musRender(st,mode,sec){const sr=22050,X=new OfflineAudioContext(2,sr*sec,sr),m=X.createGain(),c=X.createDynamicsCompressor();m.connect(c);c.connect(X.destination);m.gain.value=.8;const sd=60/MT[st][mode].bpm/4;let k=0;for(let t=.05;t<sec-1.2;t+=sd)mStep(X,m,st,mode,k++,t,sd);const b=await X.startRendering();return[Array.from(b.getChannelData(0)),Array.from(b.getChannelData(1))]}
+async function musRender(mode,sec){const sr=22050,X=new OfflineAudioContext(2,sr*sec,sr),m=X.createGain(),c=X.createDynamicsCompressor();m.connect(c);c.connect(X.destination);m.gain.value=.8;const sd=60/MT[mode].bpm/4;let k=0;for(let t=.05;t<sec-1.2;t+=sd)mStep(X,m,mode,k++,t,sd);const b=await X.startRendering();return[Array.from(b.getChannelData(0)),Array.from(b.getChannelData(1))]}
 
 /* ---------- Outpost (AFK earnings) ---------- */
 let PMR=null,afT=0;
@@ -912,7 +906,16 @@ const pu=e=>{PT.delete(e.pointerId);if(jp&&e.pointerId==jp.id){const l=[...PT.en
 let G=null;const lv=k=>G.sk[k]||0;
 const dmgMul=()=>(G.c.dmg*G.m+G.eqD)*(G.c.pas.dmg||1)*(1+.15*lv('dmg'))*(1+rv('dmgP')+(G.mv?rv('ab'):0));
 const rate=()=>G.c.rate*(G.c.pas.rate||1)*(1+.18*lv('rapid'))*(G.od>0?2:1)*(1+rv('rateP')+(G.p.hp<G.p.mhp*.5?rv('adr'):0));
-function start(rd){
+let BLD=0;const BTIPS=['Merge 3 matching items to make them stronger.','Stay inside the purple wall.','Bosses always give a 5 second warning.','Collect glowing orbs to level up.','Bombers flash before they explode. Run!','Blobbers split in two when they die.','A red line on the ground means a charge is coming.','Purple circles explode. Step out of them!','Your ability fires by itself when bugs get close.','Equip your best gear before every fight.'];
+function start(rd,fast){if(fast)return startReal(rd);if(BLD)return;BLD=1;
+ const raid=rd?RAIDS.find(x=>x.k==rd.k):null,ch=rd?Math.min(50,rd.t*5):M.ch,env=ENV[(ch-1)%5];let o=$('bld');if(!o){o=document.createElement('div');o.id='bld';document.body.appendChild(o)}
+ const info=raid?raid.d.split('. ')[0]+'.':'Bosses: '+BKN[(ch-1)%5]+' and '+BKN[(ch+2)%5];
+ o.className='';o.style.background='radial-gradient(ellipse at 50% 32%,'+env[2]+','+env[1]+' 70%)';
+ o.innerHTML='<div class="bt1">'+(raid?raid.ic+' '+raid.n.toUpperCase():'CHAPTER '+ch)+'</div><div class="bt2">'+(raid?'Tier '+rd.t:env[0])+'</div><canvas id="bhc" width="144" height="144"></canvas><div class="bbr"><i id="bbi"></i></div><div class="bt3">GET READY...</div><div class="bt4">'+info+'</div><div class="bt5">'+BTIPS[Math.random()*BTIPS.length|0]+'</div>';
+ try{const c=$('bhc').getContext('2d');c.drawImage(heroSpr(CH[S.sel].c,0,0),0,0,144,144)}catch(e){}
+ o.style.display='flex';requestAnimationFrame(()=>requestAnimationFrame(()=>{const b=$('bbi');if(b)b.style.width='100%'}));
+ setTimeout(()=>{try{startReal(rd)}catch(e){}o.classList.add('out');setTimeout(()=>{o.style.display='none';BLD=0},420)},1500)}
+function startReal(rd){
  const c=CH[S.sel],m=1+S.lv[S.sel]*.08,rs=gearSkills(),mh=(c.hp*m*(c.pas.hp||1)+tot().h)*(1+(rs.hpP||0));
  G={t:0,ch:rd?Math.min(50,rd.t*5):M.ch,rd:rd?rdInit(rd):null,hm:1,cm:1,c,m,eqD:tot().d,p:{x:0,y:0,hp:mh,mhp:mh,xp:0,lvl:1,need:6,inv:0,sh:0},rs,bw:0,shots:0,rev:0,mv:0,sk:{},en:[],bl:[],eb:[],orb:[],fx:[],tx:[],mt:[],tm:{},sp:0,kills:0,coins:0,pause:0,boss:0,over:0,abCd:0,slowAll:0,od:0,inf:0,fire:0,pend:0,tick:0,dur:rd?70:720,bi:0,wn:0,sw:0,cb:null,swT:0,swA:0,swN:0,zn:[]};
  if(S.ev.s.includes('luck'))G.sk[SK[R()*SK.length|0][0]]=1;$('app').classList.remove('on');$('pb').style.display='block';PT.clear();jp=null;jx=jy=0;
@@ -1052,7 +1055,7 @@ function tutSkipNow(){closePop();S.tut=9;save();tutClear();rm()}
 function tutSkipAsk(){const e=$('tsp');if(e)e.style.display='none';$('pc').innerHTML='<div class="ban t" style="margin:0">Skip walkthrough?</div><div class="card t2" style="background:#4a5372;text-align:center;width:100%">You will miss the <b>free rewards</b> (Silver Key + 100 gems).</div><button class="btn big" style="margin-top:10px" onclick="closePop();tutKeep()">KEEP GOING</button><button class="btn sm" style="margin-top:8px" onclick="tutSkipDo()">Skip anyway</button>';$('pop').classList.add('on')}
 function tutKeep(){const e=$('tsp');if(e)e.style.display=''}
 function tutSkipDo(){closePop();tutClear();$('tskb').style.display='none';if(G&&G.tut){G=null;$('pb').style.display='none';$('app').classList.add('on');$('lu').classList.remove('on')}S.tut=9;save();rm()}
-function tutStart(rp){closePop();M.ch=1;start();G.tut={s:0,t:0,rp,msg:''};G.dur=720;$('tskb').style.display='block';$('lu').querySelector('small').textContent='Tap a skill card to power up!'}
+function tutStart(rp){closePop();M.ch=1;start(0,1);G.tut={s:0,t:0,rp,msg:''};G.dur=720;$('tskb').style.display='block';$('lu').querySelector('small').textContent='Tap a skill card to power up!'}
 function tutAbort(){const rp=G.tut.rp;G=null;$('pb').style.display='none';$('tskb').style.display='none';$('lu').classList.remove('on');$('app').classList.add('on');rm();if(!rp)tutBoot()}
 function tutAt(n){const p=G.p,a=R()*6.283;return[Math.max(-300,Math.min(300,p.x+Math.cos(a)*n)),Math.max(-420,Math.min(420,p.y+Math.sin(a)*n))]}
 function tutSp(ty,n){for(let i=0;i<n;i++){const q=tutAt(210+R()*40);mkE(ty,q[0],q[1])}}
