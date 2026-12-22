@@ -1084,7 +1084,7 @@ function tutMerge(){const q=mgGroups().find(g=>g.base.s==0&&g.base.r==0);if(!q)r
   tutSpot('.mgc[onclick="mgTap('+id+')"]','Tap your <b>Equipped</b> grey weapon to pick it.',()=>{
    tutSpot('button[onclick="mgAuto()"]','Tap <b>Auto</b> to pick the 2 other matching weapons.',()=>{
     tutSpot('button.big[onclick="mgOne()"]','Now tap <b>Merge</b>!',()=>{
-     tutSpot(null,'Watch your weapon get stronger!<br>Tap the screen to continue.');clearInterval(TCW);let on=0;TCW=setInterval(()=>{const r=$('mgr'),v=r&&r.style.display=='block';if(v)on=1;else if(on){clearInterval(TCW);tutSpot('button[onclick="mgBack()"]','Your weapon is now <b style="color:#4f4">GOOD (green)</b> rank!<br>Tap the <b>back arrow</b> to leave.',()=>{TAB=1;rm();tutEquip()})}},250)})})})})}
+     tutSpot(null,'Watch your weapon get stronger!<br>Tap the screen to continue.');clearInterval(TCW);let on=0;TCW=setInterval(()=>{const r=$('mgr'),v=r&&r.style.display=='block';if(v)on=1;else if(on){clearInterval(TCW);tutSpot('button[onclick="mgBack()"]','Your weapon is now <b style="color:#4f4">GOOD (green)</b> rank!<br>Tap the <b>back arrow</b> to leave.',()=>{mgClose();TAB=1;rm();tutEquip()})}},250)})})})})}
 function tutEquip(){tutSpot('button[onclick="eqAll()"]','Tap <b>Equip Best</b> to wear your strongest gear, including the new items from your chests.',()=>{tutPop('Merging Rule','Any <b>3 matching items</b> merge into one <b>stronger</b> item. The Merge button shows a red mark when you can merge.','GOT IT','tutPhase(4)')})}
 function tutDone(){S.tut=9;save();TAB=2;M.ch=1;rm();tutPop('You are ready!','That is everything you need.<br><br>When you want to play, tap the <b>Battle</b> tab and press <b>Start</b>.<br>Good luck, Survivor!','LET\'S GO','')}
 
