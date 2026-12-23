@@ -1,0 +1,2335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tower Turmoil</title>
+<meta name="claude:search" content="Tower Turmoil, an early top-down tower defense game prototype. A stone tower with a crossbow and a health bar stands in a desert inside a ring and shoots slimes that cross it. Slimes come in three sizes and five colors that pay coins, rubies, emeralds, sapphires or gems. Coins are spent live during the battle, and the rest in the Armory, on Attack, Defense and Special upgrades. There are 100 levels, each with 10 waves and a boss. A home screen picks the level, and an endless Siege mode has relics and a weekly league, a shop trades gems, a daily page has rewards, missions and events, and the Armory tab holds permanent upgrades that level the tower up through ten looks.">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&display=swap">
+<style>
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#3a2417;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+body{display:grid;grid-template-rows:minmax(0,1fr) auto;height:100dvh;font:17px/1.15 "Lilita One","Arial Black",sans-serif;color:#fff6de}
+button{font:inherit;color:inherit;border:0;touch-action:manipulation;cursor:pointer}
+button:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+#field{position:relative;overflow:hidden;background:#dca765;touch-action:none}
+#game{display:block;position:absolute;inset:0;width:100%;height:100%}
+.hud{position:absolute;top:10px;display:flex;align-items:center;gap:7px;padding:6px 13px 6px 8px;border-radius:99px;background:#3a2417;font-size:20px;pointer-events:none}
+#clock{right:10px;padding-left:13px}
+.coin{width:22px;height:22px;flex:none}
+#pause{position:absolute;top:8px;left:50%;translate:-50% 0;width:46px;height:46px;border-radius:50%;background:#3a2417;display:grid;place-items:center}
+#pause svg{width:20px;height:20px}
+.veil{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:12px;padding:16px;text-align:center;background:rgba(58,36,23,.82)}
+[hidden]{display:none!important}
+.loot{display:flex;gap:11px;font-size:16px}
+.loot span{display:flex;align-items:center;gap:4px}
+.loot svg{width:18px;height:18px;overflow:visible}
+#bank,#wallet{display:grid;grid-template-columns:repeat(5,1fr);padding:1px 0 8px;font-size:18px}
+#wallet{grid-template-columns:repeat(3,1fr);column-gap:6px}
+#bank>span,#found span,#wallet span{justify-content:center;gap:5px}
+#bank svg,#wallet svg{width:21px;height:21px}
+#found{display:contents}
+body:not([data-screen=battle]) #bank,body:not([data-screen=perm]) #wallet{display:none}
+#haul{gap:16px;font-size:20px}
+.veil h1{margin:0;font-weight:400;font-size:36px;line-height:1.05}
+.veil p{margin:0;font-size:19px}
+.big{min-width:190px;margin-top:6px;padding:14px 30px;border-radius:14px;background:#c8321f;box-shadow:0 5px 0 #7e1b0f;font-size:22px}
+.big.plain{background:#6d4a33;box-shadow:0 5px 0 #24150c}
+.big:active{transform:translateY(4px);box-shadow:none}
+#home{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:20px 16px 26px;text-align:center;color:#33211a;pointer-events:none}
+#home h1{margin:0;font-weight:400;font-size:42px;line-height:1.05}
+#home #logo{width:min(100%,400px,56vh);margin:6px 0 0}
+#logo svg{display:block;width:100%;overflow:visible}
+#logo :is(.lg-one,.lg-two,.lg-eyes){transform-box:fill-box;transform-origin:center}
+.lg-one{animation:lg-drop .5s cubic-bezier(.3,1.5,.6,1) both}
+.lg-two{animation:lg-slam .55s .3s cubic-bezier(.3,1.4,.6,1) both,lg-rumble 5s 2.5s infinite}
+.lg-eyes{animation:lg-blink 4s 1.5s infinite}
+@keyframes lg-drop{from{transform:translateY(-190px)}}
+@keyframes lg-slam{from{transform:scale(2.2);opacity:0}}
+@keyframes lg-rumble{0%,12%,100%{transform:none}2%,8%{transform:translate(-3px,2px) rotate(-1deg)}5%,10%{transform:translate(3px,-2px) rotate(1deg)}}
+@keyframes lg-blink{0%,94%,100%{transform:none}97%{transform:scaleY(.1)}}
+@media(prefers-reduced-motion:reduce){#logo g{animation:none!important}}
+#picker{display:flex;align-items:center;justify-content:space-between;gap:8px;width:230px;margin:0 auto 6px;padding:5px;border-radius:14px;background:#3a2417;color:#fff6de;pointer-events:auto}
+#picker b{display:block;font-weight:400;font-size:24px;line-height:1.05;color:#ffd75e}
+#picker span{display:block;font-size:14px;line-height:1.2}#lv-world{color:#e3c9a2}
+#picker button{flex:none;width:44px;height:44px;padding:11px;border-radius:10px;background:#7a5236;color:#fff1d0}
+#picker button:disabled{opacity:.3;cursor:default}
+#picker svg{display:block;width:100%;height:100%}
+#boss{position:absolute;top:62px;left:50%;translate:-50% 0;width:min(420px,calc(100% - 32px));height:24px;border-radius:99px;overflow:hidden;background:#1f120a;border:3px solid #3a2417;color:#fff;text-align:center;font-size:15px;line-height:18px;text-shadow:0 1px 2px #000,0 0 3px #000}
+#boss i{position:absolute;inset:0 auto 0 0;background:#e8332a}
+#boss span{position:relative}
+#start{pointer-events:auto;min-width:230px;padding:17px 30px;font-size:28px;color:#fff6de}
+#nav{display:grid;grid-template-columns:1fr 1fr 1.5fr 1fr 1fr;align-items:end;gap:5px;padding:0 8px calc(8px + env(safe-area-inset-bottom));background:#3a2417;border-top:4px solid #24150c}
+#nav button{position:relative;display:grid;justify-items:center;align-content:center;gap:3px;height:58px;padding:0;margin-top:8px;border-radius:12px;background:#4d3221;color:#b8967a;font-size:14px}
+#nav button[data-go]{background:#7a5236;color:#fff1d0}
+#nav button[aria-current]{background:#c8321f;color:#fff}
+#nav button:disabled{cursor:default}
+#nav svg{width:22px;height:22px}
+#nav .main{height:78px;margin-top:-14px;font-size:19px;box-shadow:0 0 0 4px #24150c}
+#nav .main svg{width:32px;height:32px}
+body:not([data-screen=battle]) :is(.hud,#pause,#boss,#speed,#held),body:not([data-screen=home]) #home,body:not([data-screen=perm]) #perm,body:not([data-screen=shop]) #shop,body:not([data-screen=daily]) #daily,body:not([data-screen=siege]) #siege,body:not([data-screen=battle],[data-screen=perm]) #panel,body[data-screen=battle] #nav{display:none}
+.big{display:flex;align-items:center;justify-content:center;gap:9px}
+.big svg{width:24px;height:24px}
+.gold{background:#ffc62e;color:#33160c;box-shadow:0 5px 0 #a86f12}
+#over{position:fixed;z-index:3}
+#toast{position:fixed;z-index:4;left:50%;bottom:104px;translate:-50% 20px;display:flex;gap:14px;width:max-content;max-width:94vw;padding:11px 20px;border-radius:99px;background:#1f120a;font-size:19px;opacity:0;transition:.2s;pointer-events:none}
+#toast.on{opacity:1;translate:-50% 0}
+#toast span{display:flex;align-items:center;gap:5px}#toast svg{width:20px;height:20px}
+#ad{position:fixed;inset:0;z-index:5;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;background:#1f120a;text-align:center}
+#ad p{margin:0;max-width:260px;font-size:18px}#ad b{font-weight:400;font-size:84px;line-height:1;color:#ffd75e}
+#extras{display:flex;justify-content:center;gap:8px;width:100%;max-width:380px;margin:8px 0 auto}
+#extras button{pointer-events:auto;flex:0 1 50%;display:flex;align-items:center;justify-content:center;gap:9px;min-height:54px;padding:5px 8px;border-radius:14px;background:#3a2417;color:#ffd75e;font-size:17px;line-height:1.1;text-align:left}
+#extras b{display:block;font-weight:400}#extras small{white-space:nowrap;font-size:14px;color:#fff6de}
+#afk svg{display:block;width:40px;height:34px}#event-pill svg{flex:none;width:28px;height:28px}
+#extras #afk.ready{position:relative;background:#ffc62e;color:#33160c;animation:loot-pulse 1.3s ease-out infinite}#extras #afk.ready small{color:#33160c}
+#afk.ready svg{animation:loot-hop 1.3s ease-in-out infinite;transform-origin:50% 100%}
+#afk.ready::after{content:"!";position:absolute;top:-9px;left:-5px;display:grid;place-items:center;width:25px;height:25px;border-radius:50%;background:#e8332a;border:3px solid #fff6de;color:#fff;font-size:16px;line-height:1}
+@keyframes loot-pulse{0%{box-shadow:0 0 0 0 rgba(255,232,130,.95)}80%,100%{box-shadow:0 0 0 16px rgba(255,232,130,0)}}
+@keyframes loot-hop{0%,45%,100%{transform:none}10%{transform:scale(1.12,.84)}22%{transform:translateY(-8px) rotate(-8deg)}32%{transform:translateY(-3px) rotate(8deg)}40%{transform:scale(1.08,.9)}}
+@media(prefers-reduced-motion:reduce){#extras #afk,#afk svg{animation:none!important}}
+#help-open{pointer-events:auto;position:absolute;top:6px;right:6px;width:44px;height:44px;padding:9px;border-radius:50%;background:#3a2417;color:#ffd75e}
+#help-open svg{display:block;width:100%;height:100%}
+#speed{position:absolute;top:9px;left:10px;min-width:54px;height:44px;border-radius:99px;background:#3a2417;font-size:20px}
+#speed.on{background:#ffc62e;color:#33160c}
+#pop{position:fixed;inset:0;z-index:4;display:grid;padding:14px;background:rgba(31,18,10,.85)}
+#pop .sheet{text-align:center;max-width:350px}#pop p{font-size:18px}
+#pop-buttons{display:grid;gap:9px;margin-top:4px}#pop-buttons .big{color:#fff6de}#pop-buttons .gold{color:#33160c}
+.prizes{flex-wrap:wrap;justify-content:center;gap:8px 16px;margin:12px 0;font-size:24px}.prizes .prize{margin:0}.prizes .prize svg{width:30px;height:30px}
+.chest svg{width:130px;height:108px}
+.deal{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 10px;border-radius:14px;background:#ffd34d;color:#33160c}
+.deal svg{width:58px;height:48px}.deal p{flex:1;margin:0;font-size:16px}.deal p>b{display:block;font-size:21px}.deal .prize svg{width:17px;height:17px}
+.deal button{min-height:48px;padding:0 15px;border-radius:11px;background:#c8321f;color:#fff;font-size:19px;box-shadow:0 3px 0 #7e1b0f}
+.tint{color:#e08a0c}
+.skins{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.looks{display:flex;align-items:center;justify-content:center;gap:3px;width:100%}
+.looks>span{flex:1;max-width:96px;font-size:13px}.looks>svg{flex:none;width:11px;height:11px;margin-bottom:18px;color:#8a5a2b}
+.skins button{display:grid;justify-items:center;gap:1px;padding:6px 3px 9px;border-radius:12px;background:#fff1d0;color:#33211a;box-shadow:0 3px 0 #33211a}
+.skins canvas{display:block;width:100%;aspect-ratio:1;border-radius:10px;background:#e6c88f}.skins b{font-size:17px}
+.page .skins button:disabled{background:#d9c29b}
+#held{position:absolute;left:8px;right:8px;bottom:7px;display:flex;flex-wrap:wrap;gap:5px;pointer-events:none}
+#held span{position:relative}#held svg,.picks svg{display:block;width:27px;height:27px;padding:4px;border-radius:8px;border:2px solid #1f1428}
+#held b{position:absolute;right:-4px;bottom:-4px;min-width:16px;border-radius:8px;background:#1f1428;color:#ffe27a;font-weight:400;font-size:12px;line-height:16px;text-align:center}
+.picks{display:grid;gap:9px;margin:10px 0 12px}.picks button{display:flex;align-items:center;gap:11px;min-height:72px;padding:9px 11px;border-radius:12px;background:#fff;color:#33211a;text-align:left;box-shadow:0 4px 0 #cbb283}
+.picks button:active{transform:translateY(3px);box-shadow:none}.picks svg{flex:none;width:46px;height:46px;padding:7px;border:0;border-radius:11px}
+.picks span{flex:1;font-size:15px;line-height:1.2}.picks b{display:block;font-weight:400;font-size:19px}.picks i{font-style:normal;font-size:14px;color:#8a6a48}
+#siege-haul{align-items:center;gap:8px;font-size:21px}#siege-haul svg{width:28px;height:28px}
+#dust-count,.in-siege #found{display:none}.in-siege #dust-count{display:flex}.in-siege #bank{grid-template-columns:1fr 1fr;max-width:260px;margin:auto}
+#nav #siege-tab.shut{background:#4d3221;color:#b8967a}
+#siege{background:#3b2a45}#siege header{background:#1f1428}
+.hero{position:relative;height:150px;margin:10px auto 0;border-radius:14px;overflow:hidden;border:3px solid #1f1428}.hero svg{display:block;width:100%;height:100%}
+.hero p{position:absolute;left:12px;top:9px;margin:0;font-size:15px;color:#ffd9c9;text-shadow:0 1px 3px #000}.hero p b{display:block;font-size:40px;line-height:1;color:#ffe27a}
+.hero button{position:absolute;right:8px;bottom:8px;width:44px;height:44px;border-radius:50%;background:#1f1428;color:#ffe27a;font-size:22px}
+.hero.small{height:130px;margin:4px 0 10px}
+.big-run{display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;font-size:23px}.big-run svg{width:24px;height:24px}
+#siege .runs{margin:8px auto 0}
+.skip{display:flex;align-items:center;gap:10px;width:100%;margin-top:10px;padding:9px 12px;border-radius:11px;background:#57416a;color:#fff6de;text-align:left;font-size:15px;line-height:1.25}
+.skip i{flex:none;width:44px;height:26px;border-radius:99px;background:#2a1d33;position:relative}.skip i::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;background:#b8a5c4;transition:left .15s}.skip[aria-pressed=true] i{background:#35a847}.skip[aria-pressed=true] i::after{left:21px;background:#fff}
+.league{padding:10px;border-radius:14px;background:#fff1d0;color:#33211a}
+.rank{display:flex;align-items:center;gap:11px;margin-bottom:8px}.rank p{margin:0;font-size:15px}.rank b{display:block;font-size:23px;line-height:1.1}
+.league ol{margin:0;padding:0;list-style:none}.league li{display:flex;align-items:center;gap:8px;min-height:33px;padding:3px 10px;margin-bottom:3px;border-radius:8px;background:#ecd9ae;font-size:16px}
+.league li b{width:24px}.league li span{flex:1;display:flex;align-items:center;gap:6px;color:#6b5a48}.league li em{font-style:normal}
+.league li i{padding:1px 6px;border-radius:5px;background:#8d949b;color:#fff;font-style:normal;font-size:11px}.bot{width:17px;height:17px;flex:none}
+.league .up{box-shadow:inset 5px 0 0 #35a847}.league .down{box-shadow:inset 5px 0 0 #e8332a}.league .you{background:#ffd34d}.league .you span{color:#33160c;font-size:18px}
+.league .gap,.league .mark{display:block;min-height:0;padding:0;background:none;text-align:center;font-size:14px;line-height:1.2;color:#8a7a60}.league .mark{color:#24801f;border-bottom:2px dashed #35a847;padding-bottom:3px;margin-bottom:6px}
+.more{width:100%;min-height:44px;margin-top:3px;border-radius:9px;background:#d9c08a;color:#33211a;font-size:16px}.prizes-line{margin:8px 2px 0;font-size:15px}
+.forge{margin-bottom:9px}
+.relics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.relic{--r:#c9b48c;display:grid;grid-template-columns:auto 1fr;gap:4px 9px;align-items:center;padding:9px;border-radius:12px;background:#fff1d0;color:#33211a;box-shadow:inset 0 0 0 4px var(--r)}
+.gem{display:grid;place-items:center;width:52px;height:52px;border-radius:11px;background:color-mix(in srgb,var(--r) 45%,#fff1d0)}.gem svg{width:42px;height:42px}
+.relic p{margin:0;font-size:13px;line-height:1.25}.relic p b{display:block;font-size:16px;line-height:1.1}.relic small{display:block;font-size:13px}.relic .rare{color:var(--r);filter:brightness(.8)}
+.pips{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,1fr);gap:3px;align-self:end}.pips span{height:21px;border-radius:5px;background:var(--r);color:#fff;font-size:14px;line-height:21px;text-align:center;opacity:.28;text-shadow:0 1px 1px rgba(0,0,0,.5)}.pips .has{opacity:1}
+.found{display:flex;flex-wrap:wrap;justify-content:center;gap:9px;margin:12px 0}.found .relic{grid-template-columns:1fr;justify-items:center;gap:2px;width:112px}.found b{font-size:16px;line-height:1.1}
+#pop b,#result b{font-weight:400}#result b,#pop p b{color:#c01f12}#result b{color:#ffd75e}
+.ranks{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
+.how{margin:0;padding:0;list-style:none;text-align:left;font-size:16px;line-height:1.35}.how li{margin-bottom:9px}.how b{font-weight:400;color:#c01f12}
+#siege .pair .wide{flex:1;width:auto;min-width:0;margin:0;padding:0 4px;font-size:16px}
+.season{display:flex;gap:6px}.tiers{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x pan-y;padding-bottom:6px;overscroll-behavior-x:contain}
+.tier{flex:none;display:grid;grid-template-rows:18px 54px 60px;gap:5px;width:72px;text-align:center}.season>.tier{width:46px}
+.tier div{display:grid;place-content:center;justify-items:center;padding:3px;border-radius:9px;background:#fff1d0;color:#33211a;font-size:15px;line-height:1.1}
+.tier div:last-child{background:#ffe08a}.tier .prize{margin:0}.tier .tag{padding:0;background:none!important;color:#fff6de}
+.tier .past{opacity:.45}.tier .now{box-shadow:inset 0 0 0 3px #c8321f}
+.tall{height:24px;line-height:24px;font-size:15px}
+.two{margin-top:0}.two .wide{flex:1;font-size:17px;padding:0 6px}.page .wide.gold{background:#ffc62e;color:#33160c;box-shadow:0 3px 0 #a86f12}
+#help{position:fixed;inset:0;z-index:3;overflow-y:auto;display:grid;padding:14px;background:rgba(31,18,10,.85)}
+.sheet{margin:auto;display:grid;gap:9px;width:100%;max-width:400px;padding:18px;border-radius:18px;background:#fff1d0;color:#33211a}
+.sheet h1{margin:0;font-weight:400;font-size:27px}.sheet p{margin:0}
+.sheet .small{font:14px/1.35 system-ui,sans-serif;color:#5b4432}
+#fb-stars{display:flex;gap:4px}#fb-stars button{width:50px;height:46px;padding:4px;background:none;color:#cbb48b}#fb-stars .on{color:#e79a10}#fb-stars svg{width:100%;height:100%}
+#fb-text{width:100%;padding:10px;border:2px solid #b79f7c;border-radius:10px;background:#fff;color:#33211a;font:16px/1.4 system-ui,sans-serif;resize:vertical;-webkit-user-select:text;user-select:text}
+#fb-mail{justify-self:center;padding:9px;color:#7e1b0f;font-size:15px}
+#fb-share{display:flex;align-items:center;gap:8px}#fb-share input{width:22px;height:22px}
+.veil .pair{width:min(310px,88vw)}
+.pair{display:flex;justify-content:space-between;align-items:center;gap:10px}.pair .big{flex:1;min-width:0;padding:12px 8px;margin:0;font-size:17px;color:#fff6de}
+.sheet .big{margin-top:4px;color:#fff6de}
+#tip{position:fixed;inset:0;z-index:3}
+#tip-hole{position:absolute;border:3px solid #ffd75e;box-shadow:0 0 0 9999px rgba(20,10,4,.72);pointer-events:none}
+#tip-arrow{display:none;position:absolute;width:60px;height:60px}
+#tip.tap #tip-arrow{display:block;animation:tip-bounce .8s ease-in-out infinite}
+#tip.tap #tip-hole{border-width:4px;animation:tip-pulse 1.1s ease-out infinite}
+@keyframes tip-bounce{0%,100%{transform:translateY(-9px)}50%{transform:translateY(5px)}}
+@keyframes tip-pulse{from{outline:5px solid rgba(255,215,94,1);outline-offset:0}to{outline:5px solid rgba(255,215,94,0);outline-offset:20px}}
+@media(prefers-reduced-motion:reduce){#tip.tap :is(#tip-arrow,#tip-hole){animation:none}}
+#tip-card{position:absolute;left:50%;translate:-50% 0;width:min(340px,92vw);padding:14px 16px 12px;border-radius:16px;background:#fff1d0;color:#33211a;font-size:19px;line-height:1.25;box-shadow:0 5px 0 #24150c}
+#tip-text{margin:0 0 8px;font-size:18px}
+#tip-text b{font-weight:400;color:#c01f12}#tip-text>b{font-size:23px}
+#tip-text ul{margin:5px 0 7px;padding:0;list-style:none;font-size:17px;line-height:1.42}
+#tip-skip{min-height:44px;padding:0;background:none;color:#6b4a30;font-size:15px;text-decoration:underline}
+#tip-ok{min-height:44px;padding:0 24px;border-radius:11px;background:#c8321f;color:#fff}
+.dot{position:absolute;top:5px;right:7px;width:13px;height:13px;border-radius:50%;background:#ffc62e;border:2px solid #24150c}
+.page{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;padding:0 12px 34px;background:#6d4a33}
+.page>*{max-width:640px;margin-inline:auto}
+.page header{position:sticky;top:0;z-index:1;max-width:none;margin:0 -12px 4px;padding:9px 12px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;background:#3a2417}
+.page h1{margin:0;font-weight:400;font-size:28px;line-height:1.05;color:#ffd75e}
+.page h2{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin:18px auto 8px;font-weight:400;font-size:21px}
+.page small{font-size:14px}.page b{font-weight:400}
+.money{gap:12px}
+.row{display:flex;align-items:center;gap:11px;margin-bottom:8px;padding:9px 10px;border-radius:12px;background:#fff1d0;color:#33211a}
+.row>svg{flex:none;width:34px;height:34px}
+.row p{flex:1;margin:0;font-size:15px}.row p b{display:block;margin-bottom:2px;font-size:18px}
+.row button,.wide{flex:none;min-height:44px;min-width:84px;padding:0 13px;border-radius:10px;background:#c8321f;color:#fff;box-shadow:0 3px 0 #7e1b0f}
+.page button:active:not(:disabled){translate:0 3px;box-shadow:none}
+.page button:disabled{background:#b79f7c;color:#5b4432;box-shadow:none;cursor:default}
+.wide{display:block;width:100%;margin-top:8px;min-height:50px;font-size:20px}
+.prize{display:inline-flex;align-items:center;gap:4px;margin-right:9px}.prize svg{width:17px;height:17px}
+.meter{position:relative;display:block;height:18px;margin-top:5px;border-radius:99px;overflow:hidden;background:#4a3020;color:#fff;font-style:normal;font-size:13px;line-height:18px;text-align:center}
+.meter i{position:absolute;inset:0 auto 0 0;background:#e08a0c}.meter em{position:relative;font-style:normal;text-shadow:0 1px 2px #000}
+.trades,.packs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.packs{grid-template-columns:repeat(4,1fr)}
+.trades button,.packs button{display:grid;justify-items:center;gap:2px;padding:10px 4px 8px;border-radius:12px;background:#fff1d0;color:#33211a;box-shadow:0 3px 0 #33211a}
+.trades svg,.packs svg{width:34px;height:34px}.trades b,.packs b{font-size:21px}
+.trades button:not(:disabled){border-top:6px solid var(--c)}.trades button:disabled{border-top:6px solid transparent}
+.page .price{display:flex;align-items:center;gap:4px;margin-top:4px;padding:4px 11px;border-radius:99px;background:#3a2417;color:#fff6de;font-size:16px}
+.price svg{width:16px;height:16px}
+.note{margin-block:14px 0;font-size:15px;text-align:center}
+.event{margin-top:12px;padding:10px 10px 3px;border-radius:14px;background:var(--c);text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.event h2{margin:0 2px 2px}.event>p{margin:0 2px 9px;font-size:16px}.event .row{text-shadow:none}
+.days{display:grid;grid-template-columns:repeat(4,1fr);gap:7px}
+.days>div{display:grid;justify-items:center;align-content:center;gap:2px;min-height:82px;padding:6px 2px;border-radius:11px;background:#fff1d0;color:#33211a;font-size:16px}
+.days>div:last-child{grid-column:span 2}.days>div:last-child>svg{width:58px;height:46px}
+.days .prize{margin:0}.days .past{background:#b79f7c}.days .now{background:#ffd34d;box-shadow:0 0 0 3px #fff}
+.days .tick{font-size:13px}
+body[data-screen=perm] #panel{padding-bottom:22px}
+body[data-screen=perm] #nav{border-top:0}
+body[data-screen=perm] .card{min-height:74px}
+.sign{position:absolute;top:10px;left:12px;right:12px;margin:0 auto;width:fit-content;padding:7px 22px 8px;border-radius:14px;background:#3a2417;text-align:center}
+.sign h1{margin:0;font-weight:400;font-size:30px;line-height:1.05;color:#ffd75e}
+#tl{position:absolute;left:8px;right:8px;bottom:8px;display:grid;grid-template-columns:auto auto;justify-content:space-between;align-items:baseline;gap:5px 10px;padding:8px 12px 10px;border-radius:12px;background:#3a2417;font-size:18px;color:#ffd75e}
+#tl-bonus{font-size:14px;color:#fff6de}
+.xp{position:relative;grid-column:1/-1;height:20px;border-radius:99px;overflow:hidden;background:#1f120a;color:#fff;text-align:center;font-size:14px;line-height:20px;text-shadow:0 1px 2px #000}
+.xp i{position:absolute;inset:0 auto 0 0;background:#e79a10;transition:width .35s}
+.xp span{position:relative}
+@media(max-height:620px){#tl{grid-template-columns:auto 1fr;align-items:center;padding:7px 12px}#tl-bonus{display:none}.xp{grid-column:auto}}
+#nav{position:relative;z-index:1}
+#panel{--c:#e8332a;padding:8px 8px calc(10px + env(safe-area-inset-bottom));background:#3a2417;border-top:4px solid #24150c}
+#panel[data-cat=defense]{--c:#2f77ea}#panel[data-cat=special]{--c:#27ae4c}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#tabs button{display:flex;align-items:center;justify-content:center;gap:6px;min-height:46px;border-radius:12px 12px 0 0;background:#5a3b27;color:#e3c9a2}
+#tabs button[aria-selected=true]{background:var(--c);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+#tabs button[aria-selected=true] svg{filter:drop-shadow(0 1px 1px rgba(0,0,0,.5))}
+#tabs svg{width:20px;height:20px;flex:none}
+#cards{display:grid;grid-template-columns:1fr 1fr;gap:7px;padding:7px;border-radius:0 0 12px 12px;background:var(--c)}
+.card{display:grid;gap:3px;align-content:space-between;min-height:82px;padding:8px 10px;border-radius:9px;background:#fff1d0;color:#33211a;text-align:left;box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.card:active:not([aria-disabled=true]){transform:translateY(3px);box-shadow:none}
+.card[aria-disabled=true]{background:#d3bd98;color:#5b4432;cursor:default}
+.card .val{font-size:15px;color:#6b4a30}
+.card[aria-disabled=true] .val{color:#5b4432}
+.card .cost{display:flex;align-items:center;gap:5px;font-size:18px}
+.card .coin{width:18px;height:18px}.card .coin svg{display:block;width:100%;height:100%}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:6px}.lv{flex:none;font-size:14px;color:#6b4a30}
+.card[aria-disabled=true] .coin{opacity:.55}
+@media(min-width:760px) and (min-aspect-ratio:1/1){
+body[data-screen=battle]{grid-template:minmax(0,1fr)/minmax(0,1fr) 350px}#panel{border-top:0;border-left:4px solid #24150c;padding:12px;overflow:auto}#cards{grid-template-columns:1fr}
+body[data-screen=perm] #panel{border-left:0}body[data-screen=perm] #cards{grid-template-columns:repeat(4,1fr)}}
+@media(max-height:560px){.card{min-height:66px;padding:5px 9px}}
+</style>
+</head>
+<body data-screen="home">
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#7a4a06"/><circle cx="12" cy="12" r="9.4" fill="#ffc62e"/><circle cx="12" cy="12" r="6.4" fill="#e79a10"/><path d="M9 15.5V9h1.8v1.3h1V9h1.4v1.3h1V9H16v6.5z" fill="#fff0b0"/></symbol>
+<symbol id="i-attack" viewBox="0 0 24 24"><path d="M21 3l-1 5.5L10.6 18 6 13.400 15.500 4zM4.500 13l6.500 6.500-1.700 1.700-2.300-2.300L4.600 21.300 2.700 19.400 5.100 17 2.800 14.700z" fill="currentColor"/></symbol>
+<symbol id="i-armory" viewBox="0 0 24 24"><g id="blade"><path d="M22.500 1.500L21.500 6L10 17.500L6.500 14L18 2.500zM4 13.500L10.500 20L8.800 21.700L6.700 19.600L4.200 22.100L1.900 19.800L4.400 17.300L2.300 15.200z" fill="currentColor"/></g><use href="#blade" transform="matrix(-1 0 0 1 24 0)"/></symbol>
+<symbol id="i-ad" viewBox="0 0 24 24"><path d="M1 4H23V20H1zM9.500 8V16L16.500 12z" fill="currentColor" fill-rule="evenodd"/></symbol>
+<symbol id="i-shop" viewBox="0 0 24 24"><path d="M3 2.500H21L23 9A3 3 0 0 1 17.300 10A3 3 0 0 1 12 10A3 3 0 0 1 6.700 10A3 3 0 0 1 1 9zM3 13.500H21V22H14.500V16.500H9.500V22H3z" fill="currentColor"/></symbol>
+<symbol id="i-daily" viewBox="0 0 24 24"><path d="M6 1H9V3.500H15V1H18V3.500H22V22H2V3.500H6zM5 9.500V19H19V9.500zM10.500 18L6.800 14.300L8.600 12.500L10.500 14.400L15.400 9.900L17.200 11.700z" fill="currentColor" fill-rule="evenodd"/></symbol>
+<symbol id="i-siege" viewBox="0 0 24 24"><path d="M1 22V9H4V6.500H7V9H9.500V6.500H12V9H14.500V22H10.500V18A2.500 2.500 0 0 0 5.500 18V22zM16 22V13L18.500 11.500L20 14L23 12.500V22z" fill="currentColor"/><path d="M18 1A4.500 4.500 0 1 0 23 8A5.500 5.500 0 0 1 18 1z" fill="currentColor"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path d="M7.500 11V8a4.500 4.500 0 0 1 9 0v3" fill="none" stroke="currentColor" stroke-width="2.600"/><rect x="4.500" y="10.500" width="15" height="11" rx="2.500" fill="currentColor"/></symbol>
+<symbol id="i-pause" viewBox="0 0 24 24"><path d="M5 3h5v18H5zM14 3h5v18h-5z" fill="currentColor"/></symbol>
+<symbol id="i-tower" viewBox="0 0 24 24"><path d="M4 2h4v3h2.500V2h3v3H16V2h4v8l-2.500 2v7H20v3H4v-3h2.500v-7L4 10zM10 22v-4a2 2 0 0 1 4 0v4z" fill="currentColor" fill-rule="evenodd"/></symbol>
+<symbol id="i-defense" viewBox="0 0 24 24"><path d="M12 2l9 3v7c0 5-4 8.500-9 10.500C7 20.500 3 17 3 12V5z" fill="currentColor"/></symbol>
+<symbol id="i-special" viewBox="0 0 24 24"><path d="M12 1.500l3.100 6.900 7.400.8-5.500 5 1.500 7.400L12 17.900l-6.500 3.700L7 14.200l-5.500-5 7.400-.8z" fill="currentColor"/></symbol>
+</svg>
+<main id="field">
+<canvas id="game" role="img" aria-label="A tower shooting slimes that enter its ring"></canvas>
+<button id="speed" aria-label="Battle speed">1x</button>
+<div id="held" aria-label="Your powers"></div>
+<div class="hud" id="clock">Wave 1/10</div>
+<div id="boss" hidden><i id="boss-fill"></i><span id="boss-name"></span></div>
+<button id="pause" aria-label="Pause"><svg><use href="#i-pause"/></svg></button>
+<div id="perm"><div class="sign"><h1>Armory</h1></div><div id="tl"><span id="tl-name"></span><span id="tl-bonus"></span><div class="xp"><i id="tl-fill"></i><span id="tl-count"></span></div></div></div>
+<div id="home"><h1 id="logo" aria-label="Tower Turmoil"><svg viewBox="0 0 500 240" aria-hidden="true"><defs>
+<linearGradient id="lgA" gradientUnits="userSpaceOnUse" x1="0" y1="-2" x2="0" y2="82"><stop offset="0" stop-color="#fffbe6"/><stop offset=".48" stop-color="#ffe27a"/><stop offset=".48" stop-color="#ffc21f"/><stop offset="1" stop-color="#f29a0c"/></linearGradient>
+<linearGradient id="lgB" gradientUnits="userSpaceOnUse" x1="0" y1="-2" x2="0" y2="82"><stop offset="0" stop-color="#ff9a5c"/><stop offset=".48" stop-color="#ff5a36"/><stop offset=".48" stop-color="#e8321c"/><stop offset="1" stop-color="#c01f12"/></linearGradient>
+<g id="lg1" fill-rule="evenodd" stroke-linejoin="round"><path transform="translate(71 35) rotate(-7 30 40)" d="M0 0H60V22H41V80H19V22H0z"/><path transform="translate(137 28) rotate(-3 40 40)" d="M40 -2A42 42 0 1 1 39.900 -2z"/><path transform="translate(223 25) rotate(0 42 40)" d="M0 0H22L28 44L34 14H50L56 44L62 0H84L70 80H48L42 52L36 80H14z"/><path transform="translate(313 28) rotate(3 25 40)" d="M0 0H50V20H22V30H44V49H22V60H50V80H0z"/><path transform="translate(369 35) rotate(7 30 40)" d="M0 0H40L58 14V38L46 48L60 80H36L26 53H22V80H0zM22 19V35H32L37 31V23L32 19z"/></g>
+<g id="lg2" fill-rule="evenodd" stroke-linejoin="round"><path transform="translate(26 132) rotate(-6 30 40)" d="M0 0H60V22H41V80H19V22H0z"/><path transform="translate(92 127) rotate(4 31 40)" d="M0 0H22V52L27 59H35L40 52V0H62V62L46 80H16L0 62z"/><path transform="translate(160 134) rotate(-4 30 40)" d="M0 0H40L58 14V38L46 48L60 80H36L26 53H22V80H0zM22 19V35H32L37 31V23L32 19z"/><path transform="translate(226 128) rotate(3 40 40)" d="M0 0H24L40 32L56 0H80V80H59V38L46 62H34L21 38V80H0z"/><path transform="translate(312 130) rotate(0 40 40)" d="M-3 66C-3 -26 83 -26 83 66Q80 82 66 80Q40 86 14 80Q0 82 -3 66z"/><path transform="translate(398 126) rotate(6 11 40)" d="M0 0H22V80H0z"/><path transform="translate(426 133) rotate(-5 24 40)" d="M0 0H22V58H48V80H0z"/></g></defs>
+<g class="lg-two"><use href="#lg2" y="6" fill="#fff6de" stroke="#fff6de" stroke-width="25"/><use href="#lg2" y="0" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg2" y="4" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg2" y="8" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg2" y="11" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg2" y="5" fill="#7e1b0f"/><use href="#lg2" fill="url(#lgB)"/><g transform="translate(312 130)"><path d="M-3 66C-3 -26 83 -26 83 66Q80 82 66 80Q40 86 14 80Q0 82 -3 66z" fill="#35a847"/><path d="M-3 66Q0 82 14 80Q40 86 66 80Q80 82 83 66Q40 78 -3 66z" fill="#1f7030"/><ellipse cx="22" cy="17" rx="11" ry="6" transform="rotate(-32 22 17)" fill="#b4f0bb"/><g class="lg-eyes"><circle cx="24" cy="42" r="13" fill="#fff"/><circle cx="56" cy="42" r="13" fill="#fff"/><circle cx="27" cy="44" r="6.500" fill="#22140f"/><circle cx="53" cy="44" r="6.500" fill="#22140f"/></g><path d="M9 24L33 34M71 24L47 34" stroke="#22140f" stroke-width="6" stroke-linecap="round"/><path d="M27 64Q40 58 53 64" stroke="#22140f" stroke-width="5" fill="none" stroke-linecap="round"/></g></g>
+<g class="lg-one"><use href="#lg1" y="6" fill="#fff6de" stroke="#fff6de" stroke-width="25"/><use href="#lg1" y="0" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg1" y="4" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg1" y="8" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg1" y="11" fill="#33160c" stroke="#33160c" stroke-width="14"/><use href="#lg1" y="5" fill="#8a5a2b"/><use href="#lg1" fill="url(#lgA)"/><g transform="translate(177 68)"><g transform="scale(1.62)"><circle r="26" fill="#3a3431"/><circle r="24" fill="#8d8a86"/><g fill="#c4bfb6" stroke="#3a3431" stroke-width="1.500"><rect x="17" y="-4.500" width="9" height="9" transform="rotate(0)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(36)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(72)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(108)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(144)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(180)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(216)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(252)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(288)"/><rect x="17" y="-4.500" width="9" height="9" transform="rotate(324)"/></g><circle r="17" fill="#6f5136"/><path d="M-12.0 -12H12.0M-15.9 -6H15.9M-17.0 0H17.0M-15.9 6H15.9M-12.0 12H12.0" stroke="#5a4029" stroke-width="1.200"/><g id="lg-aim" transform="rotate(-50) translate(-7 0)" fill="none" stroke-linecap="round" stroke-linejoin="round"><path d="M6-19L-6 0L6 19" stroke="#fff6de" stroke-width="1.400"/><path d="M-13 0H21" stroke="#2b1a10" stroke-width="8"/><path d="M-13 0H21" stroke="#b57a3f" stroke-width="5"/><path d="M6-19Q20-9 19 0Q20 9 6 19" stroke="#2b1a10" stroke-width="7"/><path d="M6-19Q20-9 19 0Q20 9 6 19" stroke="#c8321f" stroke-width="4"/><path d="M8 0H24" stroke="#2b1a10" stroke-width="3.500"/><path d="M30 0L21-4.500V4.500z" fill="#fffaf0" stroke="#2b1a10" stroke-width="1.200"/></g></g></g></g></svg></h1><button id="help-open" aria-label="Help and feedback"><svg viewBox="0 0 24 24"><path d="M2 3H22V17H12L6 22V17H2z" fill="currentColor"/><path d="M9.300 8.200A2.700 2.700 0 1 1 12 10.900V12.200" fill="none" stroke="#3a2417" stroke-width="2"/><circle cx="12" cy="14.600" r="1.300" fill="#3a2417"/></svg></button><div id="extras"><button id="afk" hidden><span id="afk-chest"></span><span class="two-lines"><b>Free Loot</b><small id="afk-time"></small></span></button><button id="event-pill"></button></div><div><div id="picker"><button id="lv-down" aria-label="Previous level"><svg viewBox="0 0 24 24"><path d="M16 3L6 12L16 21z" fill="currentColor"/></svg></button><div><b id="lv-name"></b><span id="lv-world"></span><span id="lv-boss"></span></div><button id="lv-up" aria-label="Next level"><svg viewBox="0 0 24 24"><path d="M8 3L18 12L8 21z" fill="currentColor"/></svg></button></div><button class="big" id="start">Start battle</button></div></div>
+<div class="veil" id="paused" hidden><h1>Paused</h1><button class="big" id="resume">Resume</button><div class="pair"><button class="big plain sound"></button><button class="big plain music"></button></div><button class="big plain" id="quit">Quit to home</button></div>
+<div class="veil" id="over" hidden><h1 id="over-title">Tower destroyed</h1><p id="result"></p><div class="loot" id="haul"></div><div class="loot" id="siege-haul" hidden></div><button class="big gold" id="revive"><svg viewBox="0 0 24 24"><use href="#i-ad"/></svg>Second chance</button><button class="big gold" id="double"><svg viewBox="0 0 24 24"><use href="#i-ad"/></svg>Double loot</button><button class="big" id="again">Play again</button><button class="big plain" id="leave">Home</button></div>
+<div class="page" id="shop"></div>
+<div class="page" id="daily"></div>
+<div class="page" id="siege"></div>
+</main>
+<section id="panel" data-cat="attack" aria-label="Upgrades">
+<div class="loot" id="bank"><span aria-label="coins"><svg><use href="#i-coin"/></svg><b id="coins" style="font-weight:400">0</b></span><div id="found"></div><span id="dust-count" aria-label="relic dust"><i></i><b id="run-dust" style="font-weight:400">0</b></span></div>
+<div class="loot" id="wallet"></div>
+<div id="tabs" role="tablist">
+<button role="tab" data-cat="attack" aria-selected="true"><svg><use href="#i-attack"/></svg>Attack</button>
+<button role="tab" data-cat="defense" aria-selected="false"><svg><use href="#i-defense"/></svg>Defense</button>
+<button role="tab" data-cat="special" aria-selected="false"><svg><use href="#i-special"/></svg>Special</button>
+</div>
+<div id="cards"></div>
+</section>
+<div id="toast" role="status"></div>
+<div id="ad" hidden><p>Test ad</p><b id="ad-count">3</b><p>A real ad will play here in the Google Play version.</p></div>
+<div id="pop" hidden><div class="sheet" role="dialog"><h1 id="pop-title"></h1><div id="pop-body"></div><div id="pop-buttons"></div></div></div>
+<div id="help" hidden><div class="sheet"><h1>Help and feedback</h1>
+<p>How do you like the game?</p>
+<div id="fb-stars"><button aria-label="1 out of 5"><svg><use href="#i-special"/></svg></button><button aria-label="2 out of 5"><svg><use href="#i-special"/></svg></button><button aria-label="3 out of 5"><svg><use href="#i-special"/></svg></button><button aria-label="4 out of 5"><svg><use href="#i-special"/></svg></button><button aria-label="5 out of 5"><svg><use href="#i-special"/></svg></button></div>
+<label for="fb-text">What was fun, boring or confusing?</label>
+<textarea id="fb-text" rows="4" maxlength="1500"></textarea>
+<button class="big" id="fb-copy">Copy feedback</button>
+<a id="fb-mail" href="mailto:voidriftsurvivor@gmail.com">Or email voidriftsurvivor@gmail.com</a>
+<p class="small">Your message also includes your play stats, like levels beaten and time played. The stats never include your name or phone number.</p>
+<label class="small" id="fb-share"><input type="checkbox" id="fb-toggle"> Send anonymous play stats while I play</label>
+<div class="pair"><button class="big plain sound"></button><button class="big plain music"></button></div>
+<div class="pair"><button class="big plain" id="replay">Replay tutorial</button><button class="big plain" id="help-close">Close</button></div></div></div>
+<div id="tip" hidden><div id="tip-hole"></div><svg id="tip-arrow" viewBox="0 0 60 60" aria-hidden="true"><path d="M20 4H40V28H56L30 57L4 28H20z" fill="#ffd21c" stroke="#24150c" stroke-width="5" stroke-linejoin="round"/></svg><div id="tip-card" role="dialog" aria-live="polite"><p id="tip-text"></p><div class="pair"><button id="tip-skip">Skip tutorial</button><button id="tip-ok">Got it</button></div></div></div>
+<nav id="nav" aria-label="Main tabs">
+<button data-go="shop"><svg><use href="#i-shop"/></svg>Shop<i class="dot" id="dot-shop" hidden></i></button>
+<button data-go="perm"><svg><use href="#i-armory"/></svg>Armory</button>
+<button data-go="home" class="main" aria-current><svg><use href="#i-tower"/></svg>Battle</button>
+<button data-go="daily"><svg><use href="#i-daily"/></svg>Daily<i class="dot" id="dot-daily" hidden></i></button>
+<button data-go="siege" id="siege-tab" class="shut"><svg><use id="siege-lock" href="#i-lock"/></svg>Siege<i class="dot" id="dot-siege" hidden></i></button>
+</nav>
+<script>
+// ---------- Settings: change these to tune the game ----------
+const CFG = {
+  turnSpeed: 18, shotSpeed: 430, critPower: 3,
+  enemyHp: 6.5, enemyDamage: 4, enemySpeed: [26, 40], enemyHitDelay: 1,
+  waves: 10, levels: 100,
+  // How much tougher enemies get with each level, and with each wave inside a level.
+  // steep: how hard each level is, on a scale where 1 means topHp times the health and topDamage times the damage.
+  topHp: 120, topDamage: 14, steep: [[1, 0], [2, .09], [3, .18], [5, .275], [8, .37], [11, .435], [15, .51], [20, .585], [30, .66], [40, .745], [50, .797], [60, .832], [70, .854], [80, .872], [90, .89], [100, .915]],
+  // Boss prize: prize + prizeLevel x level, times firstWin the first time a level is beaten.
+  prize: 3, prizeLevel: .4, firstWin: 2, waveHp: 1.07, waveDamage: 1.04,
+  bossHp: 26, bossDamage: 3.5, bossSpeed: 17
+};
+
+// Size decides how much a slime pays. "chance" values are shares out of 100.
+const SIZES = [
+  { pays: 1, chance: 60, r: 10, hp: .75, damage: .8, speed: 1.15 },
+  { pays: 2, chance: 28, r: 15, hp: 1.6, damage: 1.5, speed: .95 },
+  { pays: 3, chance: 12, r: 21, hp: 3, damage: 2.4, speed: .75 }
+];
+// Color decides what it pays with. Icons are drawn in a 24 x 24 box.
+const LOOT = {
+  coins:     { chance: 83, slime: '#ffd21c', fill: '#ffc62e', shine: '#fff0b0', text: '#ffd75e' },
+  rubies:    { chance: 6.5, slime: '#d8342c', fill: '#e8332a', shine: '#ff9d8c', text: '#ff9384', rim: '#6e0c10', inner: '#bf1a1c', mid: [12, 12], shape: 'M12 .5L22 6.300V17.700L12 23.500L2 17.700V6.300z' },
+  emeralds:  { chance: 5.5, slime: '#35a847', fill: '#27ae4c', shine: '#a5f0b0', text: '#8df09c', rim: '#0c4a20', inner: '#148a38', mid: [12, 12], shape: 'M8 .5H16L21 5.500V18.500L16 23.500H8L3 18.500V5.500z' },
+  sapphires: { chance: 4, slime: '#3672dc', fill: '#2f77ea', shine: '#abd2ff', text: '#9ccbff', rim: '#102f74', inner: '#1b55c4', mid: [12, 14], shape: 'M12 .5C16 6 22 10 22 15A10 8.700 0 0 1 2 15C2 10 8 6 12 .5z' },
+  gems:      { chance: 1, slime: '#9046d6', fill: '#a04df0', shine: '#e6c4ff', text: '#dcb0ff', rim: '#451080', inner: '#7628c8', mid: [12, 10.500], shape: 'M5.500 1.500H18.500L23.800 9L12 23.500L.2 9z' }
+};
+// Each icon is its shape drawn three times (rim, body, inner) with the castle stamp from the coin on top.
+const STAMP = 'M-3.500 3.250V-3.250h1.800v1.300h1v-1.300h1.400v1.300h1v-1.300H3.500V3.250z';
+const LAYERS = [['rim', 1], ['fill', .82], ['inner', .56]];
+const iconSvg = k => { const L = LOOT[k], [x, y] = L.mid; return `<svg viewBox="0 0 24 24" aria-hidden="true">${LAYERS.map(([c, z]) => `<path d="${L.shape}" fill="${L[c]}" transform="translate(${x} ${y}) scale(${z}) translate(${-x} ${-y})"/>`).join('')}<path d="${STAMP}" fill="${L.shine}" transform="translate(${x} ${y})"/></svg>`; };
+// Bosses take turns: level 1 is the first, level 6 is the first again but stronger.
+const BOSSES = [
+  { name: 'Slime King', loot: 'coins', power: 'summon', hp: 1 },
+  { name: 'Ragemaw', loot: 'rubies', power: 'rage', hp: 1 },
+  { name: 'Mossgut', loot: 'emeralds', power: 'heal', hp: 0.88 },
+  { name: 'Shellback', loot: 'sapphires', power: 'shield', hp: 0.82 },
+  { name: 'Splitter', loot: 'gems', power: 'split', hp: 0.9 }
+];
+const bossOf = lv => BOSSES[(lv - 1) % BOSSES.length];
+const bossPrize = (lv, first) => { const n = Math.round((CFG.prize + CFG.prizeLevel * lv) * (first ? CFG.firstWin : 1) * (eventNow()?.boss ?? 1)); return { rubies: n, emeralds: n, sapphires: n, gems: first ? 3 : 1 }; };
+const waveSize = (lv, w) => Math.round(6 + w * .7 + lv / 12);
+const waveGap = (lv, w) => Math.max(.38, 1.25 - w * .04 - lv * .004);
+
+const SAVED = ['rubies', 'sapphires', 'emeralds', 'gems'];   // kept after the battle
+function pick(list) {
+  let n = Math.random() * list.reduce((t, i) => t + i.chance, 0);
+  return list.find(i => (n -= i.chance) < 0) ?? list[0];
+}
+
+// A new world every 20 levels, each with its own ground and its own creature.
+const WORLDS = [
+  { name: 'Desert', base: '#dca765', dark: '#d49c58', light: '#e4b374', line: '#c98f4c', stone: ['#a8723a', '#c9b195'], plant: '#8a7a36', ring: '#fff6de', hot: '#c8321f' },
+  { name: 'Forest', kind: 'beetle', base: '#7d9f4c', dark: '#6f9142', light: '#8fb25a', line: '#5f7d38', stone: ['#4e6630', '#b3b7a2'], plant: '#3f6b2a', extra: 'flower', ring: '#fff6de', hot: '#c8321f' },
+  { name: 'Frostlands', kind: 'bat', base: '#d6e6f0', dark: '#c3d8e6', light: '#ecf5fa', line: '#a9c4d6', stone: ['#8fabc0', '#f7fbfd'], plant: '#7fa3a0', extra: 'pine', ring: '#2d5f8f', hot: '#c8321f' },
+  { name: 'Crystal Cave', kind: 'crab', base: '#5b5488', dark: '#4f497a', light: '#696199', line: '#453f6d', stone: ['#393459', '#8a83b8'], plant: '#7a72ad', extra: 'crystal', ring: '#fff6de', hot: '#ff6a4a' },
+  { name: 'Volcano', kind: 'imp', base: '#54403f', dark: '#483535', light: '#624c4a', line: '#3a2a2a', stone: ['#2d1f1f', '#85706c'], plant: '#7a5a50', extra: 'lava', ring: '#ffe9c0', hot: '#ff5a2c' }
+];
+const worldOf = lv => WORLDS[Math.min(WORLDS.length - 1, Math.floor((lv - 1) / 20))];
+const CREATURES = {                   // how each one differs from a slime of the same size
+  beetle: { hp: 1.15, speed: .92, damage: 1 }, bat: { hp: .82, speed: 1.28, damage: 1 },
+  crab: { hp: 1.25, speed: .8, damage: 1.05 }, imp: { hp: .95, speed: 1, damage: 1.18 }
+};
+
+// ---------- Upgrades ----------
+// value(level) = the stat at that level. cost goes up by "grow" each time.
+const pct = v => Math.round(v * 100) + '%';
+const UPGRADES = {
+  damage: { cat: 'attack', name: 'Damage', cost: 3, grow: 1.2, value: l => 6 * 1.16 ** l, show: v => fmt(v) },
+  speed:  { cat: 'attack', name: 'Attack speed', cost: 4, grow: 1.25, max: 25, value: l => 2 + l * .15, show: v => v.toFixed(2) + '/s' },
+  crit:   { cat: 'attack', name: 'Critical hit', cost: 4, grow: 1.24, max: 20, value: l => l * .03, show: pct },
+  range:  { cat: 'attack', name: 'Range', cost: 4, grow: 1.35, max: 16, value: l => 135 + l * 3, show: v => v + 'm' },
+  health: { cat: 'defense', name: 'Max health', cost: 3, grow: 1.2, value: l => 100 * 1.16 ** l, show: v => fmt(v) },
+  repair: { cat: 'defense', name: 'Repair', cost: 4, grow: 1.22, value: l => l ? 1.2 * 1.16 ** (l - 1) * Math.min(l, 5) * .6 : 0, show: v => v.toFixed(v < 10 ? 1 : 0) + '/s' },
+  armor:  { cat: 'defense', name: 'Armor', cost: 4, grow: 1.26, max: 20, value: l => l * .035, show: v => +(v * 100).toFixed(1) + '%' },
+  thorns: { cat: 'defense', name: 'Thorns', cost: 5, grow: 1.28, max: 20, value: l => l * .25, show: pct },
+  bounty: { cat: 'special', name: 'Coin bonus', cost: 6, grow: 1.35, max: 20, value: l => l * .1, show: v => '+' + pct(v) },
+  multi:  { cat: 'special', name: 'Multishot', cost: 8, grow: 1.32, max: 20, value: l => 1 + l * .2, show: v => v.toFixed(1) + ' bolts' },
+  frost:  { cat: 'special', name: 'Frost ring', cost: 5, grow: 1.3, max: 16, value: l => l * .025, show: v => +(v * 100).toFixed(1) + '%' },
+  wave:   { cat: 'special', name: 'Shockwave', cost: 8, grow: 1.3, max: 20, value: l => l ? 15.4 - l * .4 : 0, show: v => v ? 'every ' + +v.toFixed(1) + 's' : 'off' }
+};
+const fmt = v => v < 100 ? String(+v.toFixed(v < 10 ? 1 : 0)) : v < 1e4 ? String(Math.round(v)) : v < 1e6 ? (v / 1e3).toFixed(1) + 'k' : (v / 1e6).toFixed(1) + 'M';
+// Permanent levels are saved on this phone and copied into every battle as S.base.
+// Battle prices only count levels bought in that battle.
+const PAYS_WITH = { attack: 'rubies', defense: 'sapphires', special: 'emeralds' };
+const PERM_MAX = 10, PERM_GROW = 2;   // each level costs twice the one before
+const PERM_PRICE = {                  // price of the first level
+  damage: 12, speed: 15, crit: 18, range: 18,
+  health: 8, repair: 10, armor: 12, thorns: 12,
+  bounty: 12, multi: 25, frost: 15, wave: 18
+};
+const permCost = k => Math.round(PERM_PRICE[k] * PERM_GROW ** perm[k]);
+const permLoot = k => PAYS_WITH[UPGRADES[k].cat];
+const PERM = 'tower-armory-10', KEYS = Object.keys(UPGRADES);
+const perm = Object.fromEntries(KEYS.map(k => [k, 0]));
+try {
+  // Levels bought before every upgrade had ten levels are converted so nobody loses strength.
+  const WORTH = { crit: 1.34, range: 1.67, armor: 1.43, multi: 5, frost: 2, wave: 2.5 };
+  const now = JSON.parse(localStorage.getItem(PERM)), old = JSON.parse(localStorage.getItem('tower-armory') || '{}');
+  for (const k of KEYS) perm[k] = Math.min(PERM_MAX, now ? +now[k] || 0 : Math.ceil((+old[k] || 0) * (WORTH[k] ?? 1)));
+} catch {}
+
+// Tower level: how many permanent levels in total each one needs (12 upgrades x 10 = 120).
+const TOWER_AT = [0, 4, 10, 18, 28, 40, 55, 73, 95, 120];
+const permTotal = () => KEYS.reduce((n, k) => n + perm[k], 0);
+const towerLevel = () => TOWER_AT.filter(n => permTotal() >= n).length;
+const bonusAt = lv => 1 + (lv - 1) * .05;   // +5% damage and health per tower level
+let siegeRun = false;                 // true during a Siege run: relics count and waves never end
+const valueAt = (k, l, tl = S.tl) => {
+  let v = UPGRADES[k].value(l) * (k === 'damage' || k === 'health' ? bonusAt(tl) : 1);
+  if (siegeRun) {
+    if (k === 'damage') v *= 1 + relicPower('sun');
+    if (k === 'health') v *= (1 + relicPower('heart')) * (1 + power('stone') * .25);
+    if (k === 'damage') v *= 1 + power('heavy') * .2;
+    if (k === 'speed') v *= 1 + power('quick') * .15;
+    if (k === 'bounty') v += power('gold') * .3;
+    if (k === 'frost') v = Math.min(.75, v + relicPower('eye'));
+  }
+  return v;
+};
+function savePerm() { S.base = { ...perm }; S.tl = towerLevel(); try { localStorage.setItem(PERM, JSON.stringify(perm)); } catch {} }
+function buyPerm(k) {
+  if (perm[k] >= PERM_MAX || wallet[permLoot(k)] < permCost(k)) return false;
+  wallet[permLoot(k)] -= permCost(k); saveWallet();
+  const before = S.tl;
+  perm[k]++; savePerm(); sendStat('design', 'armory:' + k); sfx('buy');
+  if (S.tl > before) celebrate();
+  return true;
+}
+const level = k => S.base[k] + S.lv[k];
+const stat = k => valueAt(k, level(k));
+const costOf = k => Math.round(UPGRADES[k].cost * UPGRADES[k].grow ** S.lv[k]);
+const isMax = k => level(k) >= (UPGRADES[k].max ?? Infinity);
+
+// Everything about the current battle lives in S.
+const CLEARED = 'tower-cleared';
+let cleared = 0;                      // highest level beaten, saved on this phone
+try { cleared = Math.min(CFG.levels, +localStorage.getItem(CLEARED) || 0); } catch {}
+const newest = () => Math.min(CFG.levels, cleared + 1);
+let chosen = newest();                // the level picked on the home screen
+const newBattle = () => ({ siege: siegeRun, dust: 0, powers: {}, picks: 0, pickIn: 0, offer: null, rerolled: false, guardIn: 0, guardPop: 0, booms: [], stood: false, bestBefore: siegeRun ? siege.best : 0, level: chosen, wave: 0, left: 0, won: false, coins: 0, found: { rubies: 0, emeralds: 0, sapphires: 0, gems: 0 }, base: { ...perm }, tl: towerLevel(), hp: valueAt('health', perm.health, towerLevel()), time: 0, kills: 0, over: false, lv: Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0])) });
+let S = newBattle();
+
+function buy(k) {
+  if (S.over || isMax(k) || S.coins < costOf(k)) return false;
+  const before = stat('health');
+  S.coins -= costOf(k); track('buy'); sfx('buy');
+  S.lv[k]++;
+  if (k === 'health') S.hp += stat('health') - before;
+  if (k === 'wave') waveTimer = Math.min(waveTimer, stat('wave'));
+  return true;
+}
+
+// The world is measured in units: the field's short side is always 400.
+// (0,0) is the middle of the field, where the tower stands.
+const $ = id => document.getElementById(id);
+let ctx = $('game').getContext('2d');
+const canvas = $('game'), ground = document.createElement('canvas');
+const TAU = Math.PI * 2;
+const rand = (a, b) => a + Math.random() * (b - a);
+let W = 0, H = 0, scale = 1;
+
+const tower = { angle: -Math.PI / 2, cooldown: 0, recoil: 0, hurt: 0 };
+let focus = null;                     // a Dustling the player tapped: the tower shoots it first
+let boss = null, waveBreak = .6, banner = { text: '', life: 0 };
+let enemies = [], shots = [], bits = [], floats = [];
+// Rubies, emeralds, sapphires and gems stay on this phone between battles.
+const WALLET = 'tower-wallet', wallet = { rubies: 0, emeralds: 0, sapphires: 0, gems: 0 };
+try {
+  const old = JSON.parse(localStorage.getItem(WALLET) || '{}');
+  old.rubies ??= old.rupees;          // rubies were first saved under the name "rupees"
+  for (const k of SAVED) wallet[k] = +old[k] || 0;
+} catch {}
+function saveWallet() { try { localStorage.setItem(WALLET, JSON.stringify(wallet)); } catch {} }
+let spawnTimer = .2, ringGlow = 0, waveTimer = 15, wavePulse = 0;
+
+// ---------- Screen and ground ----------
+function resize() {
+  const dpr = Math.min(window.devicePixelRatio || 1, 2), box = $('field').getBoundingClientRect();
+  canvas.width = ground.width = Math.max(1, Math.round(box.width * dpr));
+  canvas.height = ground.height = Math.max(1, Math.round(box.height * dpr));
+  scale = Math.min(canvas.width, canvas.height) / 400;
+  W = canvas.width / scale; H = canvas.height / scale;
+  paintGround();
+}
+
+const worldNow = () => siegeRun && screen_ === 'battle' ? SIEGE_WORLD : worldOf(screen_ === 'battle' ? S.level : chosen);
+function paintGround() {
+  const g = ground.getContext('2d'), w = worldNow();
+  ground.world = w;
+  let seed = 7;                       // same desert every time
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  g.setTransform(scale, 0, 0, scale, ground.width / 2, ground.height / 2);
+  g.fillStyle = w.base;
+  g.fillRect(-W / 2, -H / 2, W, H);
+  const n = W * H / 1000;
+  const spot = () => [(r() - .5) * W, (r() - .5) * H];
+  for (let i = 0; i < n / 7; i++) {   // soft sand patches
+    const [x, y] = spot();
+    g.fillStyle = r() < .5 ? w.dark : w.light;
+    g.beginPath(); g.ellipse(x, y, 25 + r() * 45, 10 + r() * 18, r() * .5 - .25, 0, TAU); g.fill();
+  }
+  g.lineCap = 'round';
+  for (let i = 0; i < n / 5; i++) {   // wind ripples
+    const [x, y] = spot(), l = 8 + r() * 14;
+    g.strokeStyle = w.line; g.lineWidth = 1.5;
+    g.beginPath(); g.moveTo(x - l, y); g.quadraticCurveTo(x, y - 5, x + l, y); g.stroke();
+  }
+  for (let i = 0; i < n / 7; i++) {   // stones
+    const [x, y] = spot(), s = 2 + r() * 4;
+    if (Math.hypot(x, y) < 50) continue;
+    g.fillStyle = w.stone[0]; g.beginPath(); g.ellipse(x + 1.5, y + 2, s * 1.2, s * .8, 0, 0, TAU); g.fill();
+    g.fillStyle = w.stone[1]; g.beginPath(); g.ellipse(x, y, s * 1.2, s * .85, 0, 0, TAU); g.fill();
+  }
+  for (let i = 0; i < n / 14; i++) {  // dry grass
+    const [x, y] = spot();
+    if (Math.hypot(x, y) < 50) continue;
+    g.strokeStyle = w.plant; g.lineWidth = 1.8;
+    for (let k = -2; k <= 2; k++) {
+      g.beginPath(); g.moveTo(x + k, y); g.quadraticCurveTo(x + k * 1.5, y - 5, x + k * 3.5, y - 7 - r() * 4); g.stroke();
+    }
+  }
+  paintExtras(g, w, n, spot, r);
+  if (w === SIEGE_WORLD) {            // red moonlight from the top right, darkness at the edges
+    const red = g.createRadialGradient(W * .32, -H * .42, 10, W * .32, -H * .42, Math.max(W, H) * .75);
+    red.addColorStop(0, 'rgba(255,70,55,.42)'); red.addColorStop(1, 'rgba(255,60,50,0)'); g.fillStyle = red; g.fillRect(-W / 2, -H / 2, W, H);
+    const dark = g.createRadialGradient(0, 0, 120, 0, 0, Math.hypot(W, H) / 2); dark.addColorStop(0, 'rgba(10,4,16,0)'); dark.addColorStop(1, 'rgba(10,4,16,.62)'); g.fillStyle = dark; g.fillRect(-W / 2, -H / 2, W, H);
+  }
+}
+
+// One special thing per world, scattered around
+function paintExtras(g, w, n, spot, r) {
+  if (!w.extra) return;
+  const poly = (color, pts) => { g.fillStyle = color; g.beginPath(); pts.forEach(([x, y], i) => i ? g.lineTo(x, y) : g.moveTo(x, y)); g.closePath(); g.fill(); };
+  for (let i = 0; i < n / 11; i++) {
+    const [x, y] = spot(), s = .8 + r() * .7, tint = r();
+    if (Math.hypot(x, y) < 62) continue;
+    g.save(); g.translate(x, y); g.scale(s, s);
+    if (w.extra === 'flower') {
+      for (let k = 0; k < 5; k++) { g.fillStyle = tint < .5 ? '#f3e6f7' : '#f6c94c'; g.beginPath(); g.arc(Math.cos(k * 1.257) * 3, Math.sin(k * 1.257) * 3, 2.2, 0, TAU); g.fill(); }
+      g.fillStyle = tint < .5 ? '#f6c94c' : '#b5651d'; g.beginPath(); g.arc(0, 0, 1.8, 0, TAU); g.fill();
+    } else if (w.extra === 'pine') {
+      poly('rgba(70,100,125,.25)', [[-7, 3], [13, 3], [9, 7], [-3, 7]]);
+      poly('#54402f', [[-1.5, 0], [1.5, 0], [1.5, 5], [-1.5, 5]]); poly('#3d7a68', [[0, -22], [9, 1], [-9, 1]]); poly('#ffffff', [[0, -22], [4.500, -11], [0, -13], [-4.500, -11]]);
+    } else if (w.extra === 'crystal') {
+      const c = tint < .5 ? ['#7de0f5', '#c9f6ff'] : ['#d48bff', '#f0d2ff'];
+      poly('#332e55', [[-9, 4], [9, 4], [6, 7], [-7, 7]]); poly(c[0], [[-3, 4], [-4, -10], [0, -17], [4, -10], [3, 4]]); poly(c[1], [[-3, 4], [-4, -10], [0, -17], [0, 4]]); poly(c[0], [[3, 4], [5, -5], [9, -8], [9, 4]]);
+    } else if (w.extra === 'ruin') {
+      poly('rgba(15,8,20,.4)', [[-14, 5], [19, 5], [15, 11], [-11, 11]]);
+      if (tint < .55) { for (const [bx, by, bw, bh] of [[-15, -4, 11, 9], [-3, -4, 9, 9], [7, -2, 10, 7], [-12, -13, 10, 8], [-1, -12, 8, 7]]) { g.fillStyle = '#1f1728'; g.fillRect(bx - 1, by - 1, bw + 2, bh + 2); g.fillStyle = by < -5 ? '#9489a0' : '#7a6e86'; g.fillRect(bx, by, bw, bh); } }
+      else if (tint < .8) { poly('#1f1728', [[-7, 6], [-7, -20], [-2, -26], [3, -19], [8, -22], [8, 6]]); poly('#8a7f96', [[-5, 4.500], [-5, -18], [-2, -22], [3, -16], [6, -18], [6, 4.500]]); poly('#6a5f76', [[2, 4.500], [2, -15], [6, -18], [6, 4.500]]); }
+      else { g.strokeStyle = '#e6dcc8'; g.lineCap = 'round'; g.lineWidth = 2.6; g.beginPath(); g.moveTo(-8, 3); g.lineTo(7, -4); g.moveTo(-6, -5); g.lineTo(8, 4); g.stroke(); for (const [bx, by] of [[-8, 3], [7, -4], [-6, -5], [8, 4]]) { g.fillStyle = '#e6dcc8'; g.beginPath(); g.arc(bx, by, 2.3, 0, TAU); g.fill(); } }
+    } else {
+      g.lineJoin = 'round'; g.lineCap = 'round';
+      for (const [c, k] of [['#7a1f10', 7], ['#ff6a1c', 4], ['#ffd75e', 1.5]]) { g.strokeStyle = c; g.lineWidth = k; g.beginPath(); g.moveTo(-16, 3); g.lineTo(-7, -3); g.lineTo(1, 3); g.lineTo(9, -2); g.lineTo(17, 4); g.stroke(); }
+    }
+    g.restore();
+  }
+}
+
+// ---------- Game rules ----------
+const KINDS = Object.keys(LOOT).map(k => ({ key: k, ...LOOT[k] }));
+const steepness = lv => {             // read between the points in CFG.steep
+  const i = Math.max(1, CFG.steep.findIndex(p => p[0] >= lv)), [a, x] = CFG.steep[i - 1], [b, y] = CFG.steep[i];
+  return x + (y - x) * (lv - a) / (b - a);
+};
+const climb = top => top ** steepness(S.level);
+function spawnEnemy(size, loot, at) {
+  // Pick a direction, then start just past the edge of the field that way.
+  const a = rand(0, TAU), c = Math.cos(a), s = Math.sin(a);
+  const toEdge = Math.min((W / 2 + 20) / Math.max(Math.abs(c), 1e-6), (H / 2 + 20) / Math.max(Math.abs(s), 1e-6));
+  const d = Math.max(toEdge, stat('range') + 40), w = (siegeRun ? Math.min(S.wave, 45) : Math.min(S.wave, CFG.waves)) - 1, extra = {}, mob = siegeRun && !loot ? siegeMob(extra) : null;
+  // Later waves and levels bring more big slimes.
+  size ??= pick(SIZES.map((z, i) => ({ ...z, chance: z.chance + (i ? i * (w * (siegeRun ? .3 : .8) + (siegeRun ? 1 : S.level * .1)) : 0) })));
+  const kind = mob ? mob.kind : !loot && !siegeRun && worldOf(S.level).kind && Math.random() < .55 ? worldOf(S.level).kind : null, trait = CREATURES[kind] ?? { hp: 1, speed: 1, damage: 1 };
+  const color = mob ? mob.color ?? LOOT[pick(KINDS.map(k => ({ key: k.key, chance: 1 }))).key].slime : null;
+  if (mob) loot = 'coins';                // every Siege mob pays coins
+  loot ??= pick(KINDS.map(k => ({ ...k, chance: k.chance * (eventNow()?.color === k.key ? 2.5 : 1) }))).key;
+  const hp = CFG.enemyHp * size.hp * trait.hp * (siegeRun ? SIEGE.startHp * tougher('hp') : climb(CFG.topHp) * CFG.waveHp ** w);
+  const e = {
+    x: at ? at.x + rand(-30, 30) : c * d, y: at ? at.y + rand(-30, 30) : s * d, r: size.r, hp, maxHp: hp, incoming: 0, push: 0, hitTimer: .3, lunge: 0,
+    damage: CFG.enemyDamage * size.damage * trait.damage * (siegeRun ? SIEGE.startDamage * tougher('damage') : climb(CFG.topDamage) * CFG.waveDamage ** w), pays: size.pays, loot,
+    speed: rand(...CFG.enemySpeed) * size.speed * trait.speed, kind, wobble: rand(0, TAU), flash: 0, color: color ?? LOOT[loot].slime, ...extra
+  };
+  enemies.push(e);
+  return e;
+}
+
+function spawnBoss(b = bossOf(S.level)) {
+  boss = spawnEnemy({ r: 36, hp: CFG.bossHp * b.hp * (siegeRun ? SIEGE.boss : 1), damage: CFG.bossDamage * (siegeRun ? .7 : 1), speed: 1, pays: 0 }, b.loot);
+  if (b.power === 'lord') Object.assign(boss, { r: 44, kind: 'imp', color: '#7a1f3a' });
+  Object.assign(boss, { boss: true, name: b.name, power: b.power, speed: CFG.bossSpeed, timer: 5, shield: 0 });
+}
+
+// Each boss has one trick.
+function bossPower(b, dt) {
+  b.timer -= dt; b.shield = Math.max(0, b.shield - dt);
+  const low = b.hp < b.maxHp / 2;
+  if (b.power === 'summon' && b.timer <= 0) { b.timer = 6; spawnEnemy(SIZES[0], undefined, b); spawnEnemy(SIZES[0], undefined, b); }
+  if (b.power === 'lord') {           // the Siege Lord calls mobs, shields himself and gets angry
+    if (b.timer <= 0) { b.timer = 5; b.shield = 1.2; for (let i = 0; i < 3; i++) spawnEnemy(SIZES[0], undefined, b); }
+    if (low) b.speed = CFG.bossSpeed * 1.6;
+  }
+  if (b.power === 'rage' && low) b.speed = CFG.bossSpeed * 2.1;
+  if (b.power === 'heal') b.hp = Math.min(b.maxHp, b.hp + b.maxHp * .006 * dt);
+  if (b.power === 'shield' && b.timer <= 0) { b.timer = 7; b.shield = 1.4; }
+  if (b.power === 'split' && low && !b.done) { b.done = true; for (let i = 0; i < 4; i++) spawnEnemy(SIZES[1], undefined, b); burst(b.x, b.y, b.color, 24); }
+}
+
+function runWaves(dt) {
+  if (siegeRun) return siegeWaves(dt);
+  if (waveBreak > 0) {
+    waveBreak -= dt;
+    if (waveBreak > 0) return;
+    S.wave++;
+    const last = S.wave > CFG.waves;
+    S.left = last ? 0 : waveSize(S.level, S.wave);
+    spawnTimer = 0;
+    if (last) sfx('boss'); else sfx('wave');
+    banner = { text: last ? 'Boss: ' + bossOf(S.level).name : S.wave === 1 && (S.level - 1) % 20 === 0 ? worldOf(S.level).name : 'Wave ' + S.wave, life: last ? 2.2 : 1.5 };
+  }
+  if (S.wave > CFG.waves) { if (!boss) spawnBoss(); return; }
+  spawnTimer -= dt;
+  if (S.left > 0 && spawnTimer <= 0) { spawnEnemy(); S.left--; spawnTimer += waveGap(S.level, S.wave); }
+  // The next wave comes when this one is nearly beaten. The boss waits for all of them.
+  if (S.left === 0 && enemies.length <= (S.wave === CFG.waves ? 0 : 1)) waveBreak = 1;
+}
+
+function winLevel() {
+  S.over = S.won = true; track('win');
+  const first = S.level > cleared, prize = bossPrize(S.level, first);
+  for (const k of SAVED) { S.found[k] += prize[k]; wallet[k] += prize[k]; }
+  saveWallet();
+  if (first) { cleared = S.level; try { localStorage.setItem(CLEARED, cleared); } catch {} }
+  for (const e of enemies) burst(e.x, e.y, e.color, e.boss ? 70 : 10);
+  SAVED.forEach((k, i) => floats.push({ x: boss.x * .6 + (i % 2 ? 40 : -40), y: boss.y * .6 + (i > 1 ? 26 : -4), text: '+' + prize[k], loot: k, life: 1.8 }));
+  enemies = []; shots = [];
+  S.opened = first && S.level < CFG.levels;
+  showOver();
+}
+
+const inRing = e => Math.hypot(e.x, e.y) - e.r < stat('range');
+
+function burst(x, y, color, n) {
+  for (let i = 0; i < n; i++) {
+    const a = rand(0, TAU), v = rand(30, 120);
+    bits.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(2, 5), life: 1, color });
+  }
+}
+
+function hurtEnemy(e, amount) {
+  if (e.hp <= 0) return;
+  if (e.shield > 0) return;
+  if (e.guard > 0) { e.guard--; e.flash = .5; burst(e.x, e.y, '#c8d0da', 4); sfx('clank'); return; }   // a skeleton's shield
+  e.hp -= amount; e.flash = 1;
+  if (e.hp > .001) { burst(e.x, e.y, e.color, 3); return; }
+  e.hp = 0;
+  if (e.dust) {
+    S.kills++; addDust(e.dust); sfx('prize'); burst(e.x, e.y, '#ffe27a', 40);
+    floats.push({ x: e.x, y: e.y - 8, text: '+' + e.dust, loot: 'dust', life: 1.7 });
+    return;
+  }
+  if (e.boss && siegeRun) { boss = null; S.picks++; S.pickIn = 1; e.pays = 12; burst(e.x, e.y, e.color, 60); }
+  else if (e.boss) { S.kills++; winLevel(); return; }
+  let pay = e.pays;
+  if (e.loot === 'coins') {
+    // Coin bonus: +10% means a 10% chance of an extra coin for each coin paid.
+    const extra = pay * stat('bounty');
+    pay += Math.floor(extra) + (Math.random() < extra % 1 ? 1 : 0);
+    S.coins += pay;
+  } else { S.found[e.loot] += pay; wallet[e.loot] += pay; saveWallet(); }
+  sfx('pop'); sfx('coin');
+  S.kills++;
+  track('kill'); track(e.loot, e.loot === 'coins' ? pay : 1); if (e.pays === 3) track('big');
+  burst(e.x, e.y, e.color, 14);
+  floats.push({ x: e.x, y: e.y - 8, text: '+' + fmt(pay), loot: e.loot, life: 1.2 });
+}
+
+function shoot(e) {
+  const a = Math.atan2(e.y, e.x), crit = Math.random() < stat('crit');
+  const dmg = stat('damage') * (crit ? CFG.critPower * (siegeRun ? 1 + relicPower('prism') : 1) : 1);
+  shots.push({ x: Math.cos(a) * towerSize(), y: Math.sin(a) * towerSize(), a, target: e, dmg, crit });
+  e.incoming += dmg;
+}
+
+function update(dt) {
+  S.time += dt;
+  runWaves(dt);
+  if (boss) bossPower(boss, dt);
+  if (siegeRun) { siegeUpkeep(dt); powerTick(dt); }
+
+  const slow = 1 - stat('frost');
+  for (const e of enemies) {
+    if (e.dust) { moveDustling(e, dt, slow); continue; }
+    const d = Math.hypot(e.x, e.y) || 1, reach = towerSize() + e.r * .8;
+    let v = e.push > 1 ? -e.push : e.speed * (inRing(e) ? slow : 1) * chillOf(e);
+    e.push *= Math.max(0, 1 - 6 * dt);
+    if (v > 0) v = Math.min(v, Math.max(0, d - reach) / dt);
+    e.x -= e.x / d * v * dt; e.y -= e.y / d * v * dt;
+    e.wobble += dt * 7;
+    e.flash = Math.max(0, e.flash - dt * 7);
+    e.lunge = Math.max(0, e.lunge - dt * 5);
+    if (d <= reach + 1) {               // touching the tower: keep hitting it
+      e.hitTimer -= dt;
+      if (e.hitTimer <= 0) {
+        e.hitTimer += CFG.enemyHitDelay; e.lunge = 1; tower.hurt = 1; sfx('hurt');
+        if (!siegeRun || !blocked()) S.hp -= e.damage * (S.rage ?? 1) * (1 - stat('armor'));
+        if (level('thorns')) hurtEnemy(e, stat('damage') * stat('thorns'));
+      }
+    }
+  }
+  if (S.won) { enemies = []; shots = []; return; }
+  if (S.hp <= 0 && !(siegeRun && lastStand())) { S.hp = 0; S.over = true; burst(0, 0, '#c4bfb6', 40); siegeRun ? siegeOver() : showOver(); return; }
+  S.hp = Math.min(stat('health'), S.hp + stat('repair') * dt);
+
+  if (level('wave')) {
+    waveTimer -= dt;
+    if (waveTimer <= 0) {
+      waveTimer = stat('wave'); wavePulse = 1; sfx('blast');
+      for (const e of enemies) if (inRing(e)) { e.push = e.boss ? 40 : 270; hurtEnemy(e, stat('damage') * 2); }
+    }
+  }
+  wavePulse = Math.max(0, wavePulse - dt * 2);
+
+  // Aim at the closest enemy inside the ring that still needs a shot.
+  tower.cooldown = Math.max(0, tower.cooldown - dt);
+  tower.recoil = Math.max(0, tower.recoil - dt * 6);
+  tower.hurt = Math.max(0, tower.hurt - dt * 4);
+  const inside = enemies.filter(e => e.hp > 0 && inRing(e) && !e.hidden);
+  const targets = inside.filter(e => e.hp > e.incoming).sort((a, b) => (b === focus) - (a === focus) || Math.hypot(a.x, a.y) - Math.hypot(b.x, b.y));
+  ringGlow += ((inside.length ? 1 : 0) - ringGlow) * Math.min(1, dt * 8);
+  if (targets.length) {
+    const want = Math.atan2(targets[0].y, targets[0].x);
+    const diff = Math.atan2(Math.sin(want - tower.angle), Math.cos(want - tower.angle));
+    const step = CFG.turnSpeed * dt;
+    tower.angle += Math.max(-step, Math.min(step, diff));
+    if (Math.abs(diff) < .3 && tower.cooldown === 0) {
+      targets.slice(0, Math.floor(stat('multi') + Math.random())).forEach(shoot);
+      tower.cooldown = 1 / stat('speed');
+      tower.recoil = 1; sfx('shoot');
+    }
+  }
+
+  for (const s of shots) {
+    const e = s.target;
+    if (e.hp <= 0) { s.done = true; continue; }
+    const dx = e.x - s.x, dy = e.y - s.y, d = Math.hypot(dx, dy), step = CFG.shotSpeed * dt;
+    s.a = Math.atan2(dy, dx);
+    if (d <= step + e.r * .5) {
+      s.done = true;
+      e.incoming -= s.dmg;
+      if (s.crit) floats.push({ x: e.x, y: e.y - 16, text: fmt(s.dmg) + '!', life: 1 });
+      hurtEnemy(e, s.dmg * (e.boss && siegeRun ? 1 + power('hunter') * .5 : 1));
+      if (siegeRun) powerHit(s, e);
+    } else { s.x += dx / d * step; s.y += dy / d * step; }
+  }
+  if (S.won) enemies = [];
+  enemies = enemies.filter(e => e.hp > 0);
+  shots = shots.filter(s => !s.done);
+}
+
+function updateEffects(dt) {
+  for (const b of bits) {
+    b.x += b.vx * dt; b.y += b.vy * dt;
+    b.vx *= 1 - 3 * dt; b.vy *= 1 - 3 * dt; b.life -= dt * 2;
+  }
+  banner.life -= dt;
+  for (const f of floats) { f.y -= 28 * dt; f.life -= dt * 1.2; }
+  bits = bits.filter(b => b.life > 0);
+  floats = floats.filter(f => f.life > 0);
+}
+
+// ---------- Drawing ----------
+function disc(x, y, r, color) { ctx.fillStyle = color; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill(); }
+
+function drawRing() {
+  const R = stat('range');
+  ctx.fillStyle = `rgba(255,246,222,${.13 + ringGlow * .1})`;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.fill();
+  if (level('frost')) { ctx.fillStyle = `rgba(120,200,255,${.12 + level('frost') * .02})`; ctx.fill(); }
+  ctx.strokeStyle = ringGlow > .5 ? ground.world.hot : ground.world.ring;
+  ctx.lineWidth = 3 + ringGlow * 1.5;
+  ctx.setLineDash([TAU * R / 60 * .65, TAU * R / 60 * .35]);
+  ctx.lineDashOffset = -S.time * 6;
+  ctx.beginPath(); ctx.arc(0, 0, R, 0, TAU); ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+// Legs, wings, claws and horns that turn a slime into another creature
+function drawParts(e, r) {
+  if (!e.kind) return;
+  const edge = '#33211a', w = Math.max(1.6, r * .12), flap = Math.sin(e.wobble * 2.2);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  for (const d of [-1, 1]) {
+    ctx.save(); ctx.scale(d, 1);
+    if (e.kind === 'beetle') {
+      for (const y of [-.1, .35, .75]) line(edge, w, [[r * .8, r * y], [r * 1.35, r * (y - .12)], [r * 1.5, r * (y + .2 + flap * .08 * d)]]);
+      line(edge, w, [[r * .3, -r * .7], [r * .5, -r * 1.2], [r * .85, -r * 1.35]]);
+    } else if (e.kind === 'bat') {
+      shape(e.color, edge, w, [[r * .7, 0], [r * 1.3, -r * (.7 + flap * .5)], [r * 2.1, -r * (.5 + flap * .7)], [r * 1.8, r * .1], [r * 1.35, r * .05], [r * 1.05, r * .5]]);
+      shape(e.color, edge, w, [[r * .25, -r * .75], [r * .75, -r * 1.35], [r * .85, -r * .5]]);
+    } else if (e.kind === 'crab') {
+      for (const y of [.3, .7]) line(edge, w * 1.2, [[r * .8, r * y], [r * 1.4, r * (y + .1)], [r * 1.5, r * (y + .4)]]);
+      line(edge, w * 1.4, [[r * .9, 0], [r * 1.45, -r * .35]]);
+      shape(e.color, edge, w, [[r * 1.2, -r * .4], [r * 1.25, -r * 1.05], [r * 1.65, -r * (1.25 + flap * .06)], [r * 1.55, -r * .85], [r * 1.95, -r * (.95 - flap * .06)], [r * 1.85, -r * .4], [r * 1.5, -r * .15]]);
+    } else if (e.kind === 'skeleton') { if (d > 0) { line(edge, w * 2.4, [[r * .9, r * .2], [r * 1.6, -r * .95]]); line('#dfe6ee', w * 1.2, [[r * 1.1, -r * .1], [r * 1.6, -r * .95]]); }
+    } else if (e.kind === 'ghost') { shape(e.color, edge, w, [[r * .7, -r * .1], [r * 1.5, -r * (.45 + flap * .15)], [r * 1.25, r * .15], [r * .9, r * .4]]);
+    } else if (e.kind === 'shaman' || e.kind === 'bomber') { line(edge, w * 1.5, [[r * .85, r * .3], [r * 1.25, r * (.35 + flap * .08)]]);
+    } else shape('#ffe9c0', edge, w, [[r * .3, -r * .72], [r * .72, -r * 1.5], [r * .88, -r * .4]]);
+    ctx.restore();
+  }
+  if (e.kind === 'imp') { line(edge, w * 1.4, [[r * .9, r * .6], [r * 1.5, r * .4], [r * 1.45, -r * .15]]); shape(e.color, edge, w, [[r * 1.15, -r * .1], [r * 1.45, -r * .65], [r * 1.75, -r * .1]]); }
+}
+
+function drawEnemy(e) {
+  const sq = Math.sin(e.wobble) * .1, r = e.r;
+  ctx.save();
+  const jab = 1 - e.lunge * .15;
+  ctx.translate(e.x * jab, e.y * jab);
+  ctx.fillStyle = 'rgba(94,52,18,.35)';
+  ctx.beginPath(); ctx.ellipse(0, r * .8, r * 1.1, r * .45, 0, 0, TAU); ctx.fill();
+  ctx.translate(0, r * .8); ctx.scale(1 + sq, 1 - sq); ctx.translate(0, -r * .8);
+  drawParts(e, r);
+  ctx.beginPath();                    // body: a dome with a flat, soft base
+  ctx.moveTo(-r * 1.1, r * .6);
+  ctx.bezierCurveTo(-r * 1.1, -r * 1.4, r * 1.1, -r * 1.4, r * 1.1, r * .6);
+  ctx.quadraticCurveTo(r, r, r * .6, r * .9);
+  ctx.quadraticCurveTo(0, r * 1.1, -r * .6, r * .9);
+  ctx.quadraticCurveTo(-r, r, -r * 1.1, r * .6);
+  ctx.fillStyle = e.flash > (e.boss ? .8 : .3) ? '#fff' : e.color; ctx.fill();
+  ctx.strokeStyle = '#33211a'; ctx.lineWidth = Math.max(2, r * .09); ctx.stroke();
+  ctx.fillStyle = 'rgba(255,255,255,.35)';
+  ctx.beginPath(); ctx.ellipse(-r * .4, -r * .5, r * .25, r * .15, -.6, 0, TAU); ctx.fill();
+  const d = Math.hypot(e.x, e.y) || 1, lx = -e.x / d * r * .12, ly = -e.y / d * r * .12;
+  for (const side of [-1, 1]) {
+    disc(side * r * .38, 0, r * .28, '#fff');
+    disc(side * r * .38 + lx, ly, r * .14, '#22140f');
+  }
+  ctx.strokeStyle = '#22140f'; ctx.lineWidth = Math.max(2, r * .11); ctx.lineCap = 'round';
+  ctx.beginPath();                    // angry brows
+  ctx.moveTo(-r * .7, -r * .42); ctx.lineTo(-r * .18, -r * .22);
+  ctx.moveTo(r * .7, -r * .42); ctx.lineTo(r * .18, -r * .22);
+  ctx.stroke();
+  ctx.restore();
+  if (e.kind === 'beetle' || e.kind === 'imp') {
+    ctx.save(); ctx.translate(e.x * jab, e.y * jab);
+    if (e.kind === 'beetle') line('#33211a', Math.max(1.4, r * .1), [[0, -r * .88], [0, -r * .3]]);
+    else for (const d of [-1, 1]) shape('#fff', '#33211a', 1, [[d * r * .3, r * .42], [d * r * .1, r * .42], [d * r * .2, r * .72]]);
+    ctx.restore();
+  }
+  if (e.boss) {                       // crown and shield bubble
+    const y = e.y * jab - r * (.72 - sq * 1.6), x = e.x * jab;
+    ctx.lineJoin = 'round';
+    shape('#ffd34d', '#4a2c06', 2.5, [[x - 17, y], [x - 21, y - 19], [x - 9, y - 10], [x, y - 25], [x + 9, y - 10], [x + 21, y - 19], [x + 17, y]]);
+    for (const [dx, dy, k] of [[-20, -19, 'rubies'], [0, -25, 'gems'], [20, -19, 'sapphires']]) disc(x + dx, y + dy, 3.4, LOOT[k].fill);
+    if (e.shield > 0) {
+      ctx.fillStyle = 'rgba(150,205,255,.35)'; ctx.strokeStyle = '#e4f3ff'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.arc(x, e.y - 4, r * 1.5, 0, TAU); ctx.fill(); ctx.stroke();
+    }
+  } else if (e.hp < e.maxHp) bar(e.x, e.y - r * 1.5, 24, 3, e.hp / e.maxHp, '#d5301c');
+}
+
+// The tower has ten looks. "size" is how far it reaches from the middle in battle.
+const STONE = { edge: '#3a3431', base: '#8d8a86', top: '#c4bfb6' }, FRESH = { edge: '#3a3431', base: '#9d9993', top: '#e2ddd2' };
+const DARK = { edge: '#1c1b26', base: '#454a61', top: '#6d7593' }, GOLD = { edge: '#4a2c06', base: '#c98a17', top: '#ffd34d' };
+const WOODEN = { stock: '#b57a3f', bow: '#c8321f' }, STEEL = { stock: '#8a5a30', bow: '#b9c5d3', shine: '#fff' }, GILDED = { stock: '#5b3f77', bow: '#ffc83d', shine: '#fff3bf' };
+const ICE = { stock: '#3d4676', bow: '#5fdcff', shine: '#fff', glow: '95,220,255' }, ROYAL = { stock: '#ffc83d', bow: '#c46bff', shine: '#fff', glow: '200,110,255' };
+const LOOKS = [
+  { size: 26, reach: 26, wall: STONE, bow: WOODEN, big: 1 },
+  { size: 27.5, reach: 26, wall: FRESH, bow: WOODEN, big: 1, iron: 1 },
+  { size: 29, reach: 26, wall: FRESH, bow: WOODEN, big: 1.02, iron: 1, flags: 1, torch: 1 },
+  { size: 33, reach: 32, wall: FRESH, outer: STONE, bow: WOODEN, big: 1.15, iron: 1, flags: 1, torch: 1 },
+  { size: 36, reach: 36, wall: FRESH, outer: STONE, bow: STEEL, big: 1.15, iron: 1, flags: 1, torch: 1, spikes: '#cfd6de' },
+  { size: 38, reach: 37, wall: FRESH, outer: STONE, bow: STEEL, big: 1.18, iron: 1, torch: 1, spikes: '#cfd6de', roof: ['#d8342c', '#8f1a16'], flags: 1 },
+  { size: 40, reach: 37, wall: DARK, outer: DARK, bow: GILDED, big: 1.2, gold: 1, torch: 1, spikes: '#ffd34d', roof: ['#d8342c', '#8f1a16'], flags: 1 },
+  { size: 42, reach: 37, wall: DARK, outer: DARK, bow: GILDED, big: 1.22, gold: 1, torch: 2, spikes: '#ffd34d', roof: ['#2f77ea', '#173f94'], runes: '95,220,255' },
+  { size: 44, reach: 37, wall: DARK, outer: DARK, bow: ICE, big: 1.28, gold: 1, torch: 2, spikes: '#8be9ff', roof: ['#9046d6', '#4d1c80'], runes: '95,220,255', magic: 1 },
+  { size: 46, reach: 41, wall: GOLD, outer: GOLD, bow: ROYAL, big: 1.32, gold: 1, torch: 2, star: 1, crystals: 1, runes: '210,130,255', magic: 1 }
+];
+const towerSize = () => LOOKS[S.tl - 1].size;
+
+function line(color, width, pts) {
+  ctx.strokeStyle = color; ctx.lineWidth = width;
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.stroke();
+}
+function shape(fill, edge, width, pts) {
+  ctx.beginPath(); pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+  ctx.fillStyle = fill; ctx.fill();
+  if (edge) { ctx.strokeStyle = edge; ctx.lineWidth = width; ctx.stroke(); }
+}
+function circle(r, color, width) { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.stroke(); }
+function halo(x, y, r, rgb, a) {
+  const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, `rgba(${rgb},${a})`); g.addColorStop(1, `rgba(${rgb},0)`);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill();
+}
+// Repeat a drawing n times around the tower.
+function around(n, turn, draw) { for (let i = 0; i < n; i++) { ctx.save(); ctx.rotate(turn + i * TAU / n); draw(i); ctx.restore(); } }
+function blocks(n, x, w, h, stone) {
+  around(n, 0, () => {
+    ctx.fillStyle = stone.top; ctx.strokeStyle = stone.edge; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.rect(x, -h / 2, w, h); ctx.fill(); ctx.stroke();
+  });
+}
+const RUNES = [[[-1.5, -2], [1.5, -2], [-1.5, 2], [1.5, 2]], [[0, -2.2], [1.7, 0], [0, 2.2], [-1.7, 0], [0, -2.2]], [[-1.6, 2], [0, -2], [1.6, 2]], [[-1.5, -2], [0, 0], [1.5, -2], [0, 0], [0, 2.2]]];
+
+// Skins recolor the tower but keep the shape of its level.
+const SKINS = {
+  frost: { name: 'Frostbite', price: '$1.99', wall: { edge: '#1c3d5c', base: '#7fb6d8', top: '#e8f7ff' }, outer: { edge: '#1c3d5c', base: '#5b93b8', top: '#bfe3f5' }, bow: { stock: '#e8f7ff', bow: '#3fb9f0', shine: '#fff' }, roof: ['#3fb9f0', '#1d6d9c'], spikes: '#e8f7ff', floor: '#3a7299', glow: '120,225,255', flag: '#3fb9f0', trim: '#ffffff', crystal: ['#7fe3ff', '#124a6e', '#f0fcff', '#1c5d86'], star: ['#e8f7ff', '#1c3d5c', '#2f86b8'], ray: '215,245,255' },
+  candy: { name: 'Candy', price: '$2.99', wall: { edge: '#7a1f4d', base: '#f58ab8', top: '#fff2f8' }, outer: { edge: '#7a1f4d', base: '#8fdcc4', top: '#dcfff3' }, bow: { stock: '#fff2f8', bow: '#ff4f94', shine: '#fff' }, roof: ['#ff7fb2', '#fff2f8'], spikes: '#ffe066', floor: '#b84a80', glow: '255,130,190', flag: '#ff4f94', trim: '#ffe066', crystal: ['#7ff0cf', '#1d6b57', '#eafff8', '#b84a80'], star: ['#ff9cc6', '#7a1f4d', '#fff2f8'], ray: '255,205,228' },
+  shadow: { name: 'Shadow', price: '$3.99', wall: { edge: '#0c0a14', base: '#2b2540', top: '#4a4168' }, outer: { edge: '#0c0a14', base: '#1d182e', top: '#372f52' }, bow: { stock: '#1d182e', bow: '#8dff4a', shine: '#eaffd9' }, roof: ['#8dff4a', '#2b2540'], spikes: '#8dff4a', floor: '#151022', glow: '141,255,74', flag: '#8dff4a', trim: '#8dff4a', crystal: ['#8dff4a', '#1d3d08', '#eaffd9', '#17240c'], star: ['#4a4168', '#0c0a14', '#1a2e10'], ray: '141,255,74' },
+  dragon: { name: 'Dragon', price: '$4.99', wall: { edge: '#2b0808', base: '#8c1d14', top: '#d8442c' }, outer: { edge: '#2b0808', base: '#3a1414', top: '#6b2119' }, bow: { stock: '#2b0808', bow: '#ffb21c', shine: '#fff3bf' }, roof: ['#ffb21c', '#8c1d14'], spikes: '#ffb21c', floor: '#2b0808', glow: '255,120,30', flag: '#ffb21c', trim: '#ffb21c', crystal: ['#ff5a1c', '#4a0d04', '#ffd75e', '#4a0d04'], star: ['#d8442c', '#2b0808', '#ff9a1c'], ray: '255,150,50' },
+  champion: { name: 'Champion', season: true, wall: { edge: '#063a3a', base: '#14807c', top: '#54d6c4' }, outer: { edge: '#063a3a', base: '#c98a17', top: '#ffd34d' }, bow: { stock: '#ffd34d', bow: '#14b5a5', shine: '#fff' }, roof: ['#ffd34d', '#14807c'], spikes: '#ffd34d', floor: '#0a4a48', glow: '70,245,220', flag: '#ffd34d', trim: '#ffd34d', crystal: ['#3fe0cb', '#06413d', '#e0fffa', '#0a4a48'], star: ['#ffd34d', '#063a3a', '#14807c'], ray: '255,235,140' }
+};
+const OWNED = 'tower-owned';
+let owned = { starter: false, adfree: false, season: 0, skins: [], skin: '', test: false, boost: 0, offered: false };
+try { owned = { ...owned, ...JSON.parse(localStorage.getItem(OWNED) || '{}') }; } catch {}
+function saveOwned() { try { localStorage.setItem(OWNED, JSON.stringify(owned)); } catch {} }
+function dressed(lv, skin) {          // a level's look in a skin's colors
+  const k = SKINS[skin], T = LOOKS[lv - 1];
+  if (!k) return T;
+  return { ...T, wall: k.wall, outer: T.outer && k.outer, bow: { ...k.bow, glow: T.bow.glow && k.glow }, runes: T.runes && k.glow, flag: k.flag, trim: k.trim, crystal: k.crystal, starry: k.star, ray: k.ray, roof: T.roof && k.roof, spikes: T.spikes && k.spikes, floor: k.floor };
+}
+
+function drawTower(lv = 1, skin = '') {
+  const T = dressed(lv, skin), t = S.time, wall = T.wall, R = 24, pulse = .5 + .5 * Math.sin(t * 2.5);
+  ctx.save();
+  ctx.scale(T.size / T.reach, T.size / T.reach);
+  ctx.lineJoin = 'round';
+  const shade = T.reach - 2;
+  ctx.fillStyle = 'rgba(94,52,18,.4)';
+  ctx.beginPath(); ctx.ellipse(6, 9, shade * 1.25, shade * 1.15, 0, 0, TAU); ctx.fill();
+
+  if (T.star) {                       // turning light and golden star base
+    const ray = ctx.createRadialGradient(0, 0, 34, 0, 0, 64);
+    const light = T.ray ?? '255,240,150', [rim, edge, inside] = T.starry ?? ['#ffd34d', '#4a2c06', '#5b2a94'];
+    ray.addColorStop(0, `rgba(${light},${.75 + pulse * .2})`); ray.addColorStop(1, `rgba(${light},0)`);
+    around(12, t * .15, () => shape(ray, 0, 0, [[20, -2.5], [64, -8], [64, 8], [20, 2.5]]));
+    const star = r => Array.from({ length: 16 }, (_, i) => { const a = (i + .5) * TAU / 16 - TAU / 32, q = i % 2 ? r - 9 : r; return [Math.cos(a) * q, Math.sin(a) * q]; });
+    shape(rim, edge, 2, star(43)); shape(inside, edge, 1, star(38.5));
+  } else if (T.runes) halo(0, 0, 54, T.runes, .35 + pulse * .2);
+  if (T.spikes) around(16, TAU / 32, () => shape(T.spikes, wall.edge, 1.1, [[29, -3], [37, 0], [29, 3]]));
+  if (T.outer) {
+    disc(0, 0, 32, T.outer.edge); disc(0, 0, 30.5, tower.hurt > .1 ? '#e2705a' : T.outer.base);
+    blocks(16, 25.5, 6.5, 7, T.outer);
+    if (T.runes) around(16, 0, i => {
+      ctx.translate(28.8, 0); ctx.rotate(Math.PI / 2); ctx.lineCap = 'round';
+      line(`rgba(${T.runes},.45)`, 2.4, RUNES[i % 4]); line(`rgba(255,255,255,${.65 + pulse * .35})`, .9, RUNES[i % 4]);
+    });
+  }
+
+  disc(0, 0, R + 2, wall.edge);
+  disc(0, 0, R, tower.hurt > .1 ? '#e2705a' : wall.base);
+  blocks(10, R - 7, 9, 9, wall);
+  if (T.gold) circle(R + 1.6, T.trim ?? (wall === GOLD ? '#fff0b0' : '#f2b632'), 1.6);
+  disc(0, 0, R - 7, T.floor ?? (T.magic ? '#28234f' : T.gold ? '#4c3427' : '#6f5136'));
+  if (T.magic) {                      // glowing floor
+    halo(0, 0, 17, T.runes, .55 + pulse * .2);
+    circle(13.5, `rgba(${T.runes},.9)`, 1);
+    around(2, t * .3, () => { ctx.strokeStyle = `rgba(${T.runes},.8)`; ctx.lineWidth = .9; ctx.strokeRect(-9.5, -9.5, 19, 19); ctx.rotate(TAU / 8); ctx.strokeRect(-9.5, -9.5, 19, 19); });
+  } else {
+    for (let y = -12; y <= 12; y += 6) { const x = Math.sqrt((R - 7) ** 2 - y * y); line(T.floor ? 'rgba(0,0,0,.3)' : T.gold ? '#33211a' : '#5a4029', 1.2, [[-x, y], [x, y]]); }
+  }
+  if (T.iron) {
+    for (const x of [-8, 8]) line('#5c6470', 3, [[x, -14.6], [x, 14.6]]);
+    circle(16.2, '#5c6470', 2.6);
+    around(8, TAU / 16, () => disc(16.2, 0, .9, '#c8d0da'));
+  }
+  if (T.gold) circle(16.8, T.trim ?? '#f2b632', 2);
+
+  // Corner turrets
+  const corners = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
+  if (T.roof || T.crystals) for (const [cx, cy] of corners) {
+    ctx.save(); ctx.translate(cx * 20.5, cy * 20.5);
+    const stone = T.crystals && !T.crystal ? GOLD : wall, [face, side, light, socket] = T.crystal ?? ['#c98bff', '#33105e', '#f3e0ff', '#3a1c66'];
+    disc(0, 0, 9, stone.edge); disc(0, 0, 7.8, stone.top);
+    if (T.crystals) {
+      disc(0, 0, 5.6, socket); halo(0, -5, 11, T.runes, .35);
+      shape(face, side, 1.3, [[0, -16], [5, -5], [3, 3.5], [-3, 3.5], [-5, -5]]);
+      shape(light, 0, 0, [[0, -14.500], [0, 2.600], [-2.200, 2.600], [-3.800, -5]]);
+    } else {
+      disc(0, 0, 6.6, stone.edge); disc(0, 0, 5.7, T.roof[1]);
+      for (let i = 0; i < 4; i++) { ctx.fillStyle = T.roof[0]; ctx.beginPath(); ctx.moveTo(0, 0); ctx.arc(0, 0, 5.7, i * TAU / 4 + .2, i * TAU / 4 + .2 + TAU / 8); ctx.fill(); }
+      disc(0, 0, 1.7, T.gold ? '#ffd34d' : '#fff6de');
+    }
+    ctx.restore();
+  }
+  if (T.flags) for (const side of [-1, 1]) {
+    const [x, y] = T.roof ? [side * 20.5, -20.5] : [side * 21, -3], w = Math.sin(t * 5 + side) * 1.2;
+    ctx.lineCap = 'round';
+    line('#2b1a10', 2.2, [[x, y], [x, y - 15]]);
+    shape(T.flag ?? (T.gold ? '#ffc83d' : '#d8342c'), '#2b1a10', 1, [[x, y - 15], [x + side * 10, y - 12 + w], [x, y - 8]]);
+  }
+  if (T.torch) for (const [cx, cy] of T.roof || T.crystals ? [[0, -1.42], [1.42, 0], [0, 1.42], [-1.42, 0]] : corners) {
+    const x = cx * (T.crystals ? 21 : 20.4) * (T.roof || T.crystals ? 1 : .73), y = cy * (T.crystals ? 21 : 20.4) * (T.roof || T.crystals ? 1 : .73);
+    const f = 1 + Math.sin(t * 11 + x) * .15, blue = T.torch === 2;
+    halo(x, y - 2, 9, blue ? T.runes : '255,170,40', .55);
+    disc(x, y, 2.6, '#2b1a10');
+    shape(blue ? `rgb(${T.runes})` : '#ff8a1c', 0, 0, [[x - 2.6, y - .5], [x - 1.8, y - 3.5], [x, y - 7 * f], [x + 1.8, y - 3.5], [x + 2.6, y - .5], [x, y + 1.4]]);
+    shape(blue ? '#fff' : '#ffe27a', 0, 0, [[x - 1.3, y - .5], [x, y - 4 * f], [x + 1.3, y - .5], [x, y + .6]]);
+  }
+
+  // Crossbow
+  const B = T.bow, ready = tower.cooldown * stat('speed');
+  ctx.save();
+  ctx.rotate(tower.angle); ctx.scale(T.big, T.big); ctx.translate(-7 - tower.recoil * 5, 0); // -7 keeps the crossbow centered on the tower
+  ctx.lineCap = 'round';
+  const pull = 2 + (1 - Math.min(1, ready)) * -8;
+  const bow = (color, width) => { ctx.strokeStyle = color; ctx.lineWidth = width; ctx.beginPath(); ctx.moveTo(6, -19); ctx.quadraticCurveTo(20, -9, 19, 0); ctx.quadraticCurveTo(20, 9, 6, 19); ctx.stroke(); };
+  if (B.glow) { bow(`rgba(${B.glow},.22)`, 11); }
+  line(B.glow ? '#fff' : '#fff6de', 1.4, [[6, -19], [pull, 0], [6, 19]]);
+  line('#2b1a10', 8, [[-13, 0], [21, 0]]); line(B.stock, 5, [[-13, 0], [21, 0]]);
+  bow('#2b1a10', 7); bow(B.bow, 4);
+  if (B.shine) bow(B.shine, 1.2);
+  if (ready < .5) { ctx.translate(20, 0); drawBolt(lv, skin); }
+  ctx.restore();
+  ctx.restore();
+}
+
+// Glowing stone creature that carries relic dust. It looks the same everywhere.
+function drawDustling(e) {
+  const r = e.r, hop = Math.abs(Math.sin(e.wobble)) * 4, glow = .6 + .4 * Math.sin(S.time * 7), white = e.flash > .4;
+  ctx.fillStyle = 'rgba(10,5,15,.4)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + r * .85, r, r * .4, 0, 0, TAU); ctx.fill();
+  halo(e.x, e.y - hop, r * 2.9, '255,226,122', .5 + glow * .2);
+  ctx.save(); ctx.translate(e.x, e.y - hop); if (e.vx < 0) ctx.scale(-1, 1);
+  ctx.lineCap = ctx.lineJoin = 'round';
+  const kick = Math.sin(e.wobble) * 4;
+  line('#2a2230', 6, [[-5, 9], [-6 - kick, 16]]); line('#2a2230', 6, [[5, 9], [6 + kick, 16]]);
+  shape(white ? '#fff' : '#7d7286', '#1f1826', 2.2, [[-13, 6], [-14, -5], [-6, -14], [6, -15], [14, -6], [13, 7], [5, 12], [-6, 12]]);
+  shape(white ? '#fff' : '#9a8fa3', 0, 0, [[-12, -5], [-5, -12.5], [5, -13.5], [0, -5]]);
+  for (const [w, c] of [[4, `rgba(255,205,80,${glow})`], [1.7, '#fffbe6']]) { line(c, w, [[-9, 5], [-4, 0], [-6, -5]]); line(c, w, [[-4, 0], [2, 5], [1, 10]]); line(c, w, [[6, -13], [3, -8], [8, -6]]); }
+  disc(4, -2, 3.3, '#fffbe6'); disc(10.500, -1.500, 2.8, '#fffbe6'); disc(4.8, -2, 1.5, '#3a2410'); disc(11, -1.500, 1.3, '#3a2410');
+  ctx.restore();
+  if (e === focus) { ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 2.5; ctx.setLineDash([7, 5]); ctx.lineDashOffset = -S.time * 30; ctx.beginPath(); ctx.arc(e.x, e.y - 2, r * 1.75, 0, TAU); ctx.stroke(); ctx.setLineDash([]); }
+  if (e.hp < e.maxHp) bar(e.x, e.y - r * 1.9 - hop, 28, 3, e.hp / e.maxHp, '#ffc62e');
+}
+function drawMob(e) {
+  if (e.dust) return drawDustling(e);
+  if (e.glow) { ctx.strokeStyle = `rgba(110,255,170,${e.glow * .8})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, 75 * (1 - e.glow * .7), 0, TAU); ctx.stroke(); }
+  ctx.globalAlpha = e.hidden ? .33 : 1;
+  drawEnemy(e);
+  if (e.chill > 0) { ctx.globalAlpha = .38; disc(e.x, e.y, e.r * 1.05, '#8fd8ff'); ctx.globalAlpha = e.hidden ? .33 : 1; }
+  const r = e.r, edge = '#33211a', w = Math.max(1.4, r * .11);
+  ctx.save(); ctx.translate(e.x, e.y); ctx.lineCap = ctx.lineJoin = 'round';
+  if (e.kind === 'skeleton') {
+    shape('#8d99a8', edge, w, [[-r * .95, -r * .4], [-r * .7, -r * 1.05], [0, -r * 1.3], [r * .7, -r * 1.05], [r * .95, -r * .4], [r * .3, -r * .5], [0, -r * .28], [-r * .3, -r * .5]]);
+    line(edge, w * .8, [[-r * .3, r * .5], [r * .3, r * .5]]); for (const x of [-.2, 0, .2]) line(edge, w * .7, [[r * x, r * .38], [r * x, r * .62]]);
+    if (e.guard > 0) { shape('#b5533c', edge, w * 1.2, [[-r * 1.45, -r * .35], [-r * .35, -r * .35], [-r * .35, r * .45], [-r * .9, r * 1.1], [-r * 1.45, r * .45]]); shape('#ffd34d', 0, 0, [[-r * .98, -r * .2], [-r * .82, -r * .2], [-r * .82, r * .8], [-r * .9, r * .9], [-r * .98, r * .8]]); }
+  } else if (e.kind === 'bomber') {
+    line('#c9a26a', w * 1.3, [[r * .1, -r * .85], [r * .3, -r * 1.25], [r * .65, -r * 1.35]]);
+    const f = 1 + Math.sin(S.time * 25 + e.wobble) * .35; halo(r * .68, -r * 1.38, r * .75, '255,170,40', .8); disc(r * .68, -r * 1.38, r * .2 * f, '#ffe27a');
+  } else if (e.kind === 'shaman') {
+    line('#6b4426', w * 1.7, [[r * 1.15, r * .95], [r * 1.25, -r * 1.05]]); halo(r * 1.27, -r * 1.25, r * .9, '110,255,170', .7); disc(r * 1.27, -r * 1.25, r * .27, '#8dffc0');
+    for (const [x, c] of [[-.45, '#ffd34d'], [0, '#e8332a'], [.45, '#ffd34d']]) shape(c, edge, w * .8, [[r * (x - .16), -r * .82], [r * x * 1.5, -r * 1.6], [r * (x + .16), -r * .82]]);
+  } else if (e.kind === 'ghost') {
+    ctx.strokeStyle = edge; ctx.lineWidth = w; ctx.fillStyle = edge; ctx.beginPath(); ctx.ellipse(0, r * .52, r * .17, r * .24, 0, 0, TAU); ctx.fill();
+  }
+  ctx.restore();
+  ctx.globalAlpha = 1;
+}
+
+function drawBolt(lv = 1, skin = '') {           // points along +x, tip at x=10
+  const glow = dressed(lv, skin).bow.glow;
+  ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+  if (glow) { halo(0, 0, 11, glow, .45); line(`rgba(${glow},.5)`, 6, [[-16, 0], [4, 0]]); }
+  line(glow ? `rgb(${glow})` : '#2b1a10', 3.5, [[-12, 0], [4, 0]]);
+  shape('#fffaf0', glow ? `rgb(${glow})` : '#2b1a10', 1.2, [[10, 0], [1, -4.5], [1, 4.5]]);
+}
+
+function label(text, x, y, size, color) {
+  ctx.font = `${size}px "Lilita One","Arial Black",sans-serif`;
+  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.lineJoin = 'round';
+  ctx.strokeStyle = '#2b1a10'; ctx.lineWidth = size / 4.5; ctx.strokeText(text, x, y);
+  ctx.fillStyle = color; ctx.fillText(text, x, y);
+}
+
+function bar(x, y, w, h, part, color) {
+  ctx.fillStyle = '#2b1a10'; ctx.fillRect(x - w / 2 - 2, y - 2, w + 4, h + 4);
+  ctx.fillStyle = '#6d5140'; ctx.fillRect(x - w / 2, y, w, h);
+  ctx.fillStyle = color; ctx.fillRect(x - w / 2, y, w * Math.max(0, Math.min(1, part)), h);
+}
+
+const paths = {};
+for (const k of SAVED) paths[k] = new Path2D(LOOT[k].shape);
+const stamp = new Path2D(STAMP);
+const starPath = new Path2D('M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9z');
+function drawLoot(k, x, y, size) {
+  if (k === 'dust') { ctx.save(); ctx.translate(x - size / 2, y - size / 2); ctx.scale(size / 24, size / 24); ctx.lineJoin = 'round'; ctx.strokeStyle = '#5a3a08'; ctx.lineWidth = 3; ctx.stroke(starPath); ctx.fillStyle = '#ffe27a'; ctx.fill(starPath); disc(12, 12, 3, '#fff'); ctx.restore(); return; }
+  ctx.save(); ctx.translate(x, y); ctx.scale(size / 24, size / 24); ctx.translate(-12, -12);
+  if (k === 'coins') { disc(12, 12, 12, '#5a3303'); disc(12, 12, 9.5, LOOT.coins.fill); disc(12, 12, 6.4, '#e79a10'); ctx.translate(12, 12); ctx.fillStyle = LOOT.coins.shine; ctx.fill(stamp); }
+  else {
+    const L = LOOT[k], [x0, y0] = L.mid;
+    for (const [c, z] of LAYERS) {
+      ctx.save(); ctx.translate(x0, y0); ctx.scale(z, z); ctx.translate(-x0, -y0);
+      ctx.fillStyle = L[c]; ctx.fill(paths[k]); ctx.restore();
+    }
+    ctx.translate(x0, y0); ctx.fillStyle = L.shine; ctx.fill(stamp);
+  }
+  ctx.restore();
+}
+
+function drawHealth() {
+  const max = stat('health'), part = S.hp / max;
+  const y = towerSize() + 13;
+  bar(0, y, 92, 13, part, part > .5 ? '#4fa83a' : part > .25 ? '#e0941a' : '#d5301c');
+  label(fmt(Math.ceil(S.hp)) + ' / ' + fmt(max), 0, y + 7, 13, '#fff');
+}
+
+// The home screen shows the big tower with slimes gathered round the ring.
+const crowd = [200, 232, 311, 343, 20, 158, 52, 128].map((deg, i) => ({
+  x: Math.cos(deg * TAU / 360) * 168, y: Math.sin(deg * TAU / 360) * 168, r: [21, 17, 19, 22, 18, 20, 16, 17][i],
+  hp: 1, maxHp: 1, lunge: 0, flash: 0, wobble: i * 1.7, color: LOOT[['coins', 'rubies', 'sapphires', 'coins', 'gems', 'emeralds', 'coins', 'rubies'][i]].slime
+})).sort((a, b) => a.y - b.y);
+
+let party = 0;                         // counts down from 1 after a level up
+function celebrate() {
+  party = 1; bits = []; sfx('level');
+  for (let i = 0; i < 70; i++) {
+    const a = rand(0, TAU), v = rand(120, 420);
+    bits.push({ x: Math.cos(a) * 60, y: Math.sin(a) * 60, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: rand(3, 7), life: rand(1.5, 3), color: LOOT[pick(KINDS).key].fill });
+  }
+}
+
+function drawHome(dt) {
+  S.time += dt;                       // keeps the ring turning
+  tower.angle = -Math.PI / 2 + Math.sin(S.time * .6) * 1.3;
+  $('lg-aim').setAttribute('transform', `rotate(${tower.angle * 360 / TAU}) translate(-7 0)`); // logo crossbow follows
+  tower.cooldown = tower.recoil = tower.hurt = ringGlow = 0;
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(ground, 0, 0);
+  const home = screen_ === 'home';    // the home screen always shows the level 1 tower
+  let k = Math.max(.4, Math.min(1, (H - 462) / 370)), y = 34;
+  if (!home) {                        // fit the tower between the sign and the level bar
+    const px = H / $('field').clientHeight, top = 62 * px, low = ($('tl').offsetHeight + 16) * px;
+    k = Math.min(1, (H - top - low) / 262); y = (top - low) / 2;
+  }
+  ctx.setTransform(k * scale, 0, 0, k * scale, canvas.width / 2, canvas.height / 2 + y * scale);
+  drawRing();
+  if (home) crowd.forEach((e, i) => { e.kind = i % 2 ? ground.world.kind : null; });
+  if (home) for (const e of crowd) { e.wobble += dt * 4; drawEnemy(e); }
+  const pop = home ? 0 : Math.sin(Math.min(1, (1 - party) * 3) * Math.PI) * (party > 0 ? .25 : 0);
+  ctx.save(); ctx.scale(2.7 * (1 + pop), 2.7 * (1 + pop)); drawTower(home ? 1 : S.tl, home ? '' : owned.skin); ctx.restore();
+  if (home || party <= 0) return;
+  // Level up: rings of light, sparks and the new level
+  party = Math.max(0, party - dt / 2.4);
+  updateEffects(dt);
+  const out = 1 - party;
+  halo(0, 0, 190, '255,244,190', Math.max(0, .95 - out * 3));
+  for (const lag of [0, .12]) { const g = Math.max(0, out - lag); circle(30 + g * 420, `rgba(255,236,150,${Math.max(0, 1 - g * 2.2)})`, 9); }
+  for (const b of bits) disc(b.x, b.y, b.r * 1.6 * b.life, b.color);
+  ctx.globalAlpha = Math.min(1, party * 4);
+  label('Tower level ' + S.tl + '!', 0, 0, 40 * Math.min(1, .5 + out * 4), '#ffd75e');
+  ctx.globalAlpha = 1;
+}
+
+function draw() {
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.drawImage(ground, 0, 0);
+  ctx.setTransform(scale, 0, 0, scale, canvas.width / 2, canvas.height / 2);
+  drawRing();
+  enemies.sort((a, b) => a.y - b.y).forEach(drawMob);
+  drawTower(S.tl, owned.skin);
+  drawPowers();
+  if (wavePulse > 0) {
+    ctx.strokeStyle = `rgba(255,255,255,${wavePulse})`; ctx.lineWidth = 3 + 11 * wavePulse;
+    ctx.beginPath(); ctx.arc(0, 0, 24 + (stat('range') - 24) * (1 - wavePulse), 0, TAU); ctx.stroke();
+  }
+  for (const s of shots) { ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.a); if (s.crit) ctx.scale(1.5, 1.5); drawBolt(S.tl, owned.skin); ctx.restore(); }
+  for (const b of bits) disc(b.x, b.y, b.r * b.life, b.color);
+  drawHealth();
+  if (banner.life > 0) {
+    ctx.globalAlpha = Math.min(1, banner.life * 2);
+    label(banner.text, 0, -92, 32, '#ffd75e');
+    ctx.globalAlpha = 1;
+  }
+  for (const f of floats) {
+    ctx.globalAlpha = Math.min(1, f.life * 2);
+    label(f.text, f.loot ? f.x - 9 : f.x, f.y, 17, f.loot ? (f.loot === 'dust' ? DUST : LOOT[f.loot]).text : '#fff');
+    if (f.loot) drawLoot(f.loot, f.x + 12, f.y, 18);
+    ctx.globalAlpha = 1;
+  }
+}
+
+// ---------- Buttons and numbers ----------
+let cat = 'attack', cards = [];
+const setText = (el, t) => { if (el.textContent !== t) el.textContent = t; };
+
+function openTab(name) {
+  cat = name;
+  $('panel').dataset.cat = name;
+  for (const b of $('tabs').children) b.setAttribute('aria-selected', b.dataset.cat === name);
+  const armory = screen_ === 'perm';
+  const icon = armory ? iconSvg(PAYS_WITH[name]) : '<svg><use href="#i-coin"/></svg>';
+  $('cards').innerHTML = KEYS.filter(k => UPGRADES[k].cat === name).map(k =>
+    `<button class="card" data-key="${k}"><span class="top">${UPGRADES[k].name}${armory ? '<span class="lv"></span>' : ''}</span><span class="val"></span><span class="cost"><i class="coin">${icon}</i><b style="font-weight:400"></b></span></button>`).join('');
+  cards = [...$('cards').children].map(el => ({ el, k: el.dataset.key, lv: el.querySelector('.lv'), val: el.querySelector('.val'), cost: el.querySelector('b'), coin: el.querySelector('.coin') }));
+  refresh();
+}
+
+// The Armory shows each currency above the tab that spends it.
+const rowOf = id => id === 'wallet' ? ['attack', 'defense', 'special'].map(c => PAYS_WITH[c]) : SAVED;
+const lootRow = id => $(id).innerHTML = rowOf(id).map(k => `<span aria-label="${k}">${iconSvg(k)}<b style="font-weight:400">0</b></span>`).join('');
+['found', 'haul', 'wallet'].forEach(lootRow);
+const fillRow = (id, from) => rowOf(id).forEach((k, i) => setText($(id).children[i].lastChild, fmt(from[k])));
+
+function refreshPerm() {
+  fillRow('wallet', wallet);
+  const tl = S.tl, total = permTotal(), top = tl === TOWER_AT.length, from = TOWER_AT[tl - 1], to = TOWER_AT[tl];
+  setText($('tl-name'), 'Tower level ' + tl);
+  setText($('tl-bonus'), tl > 1 ? `+${(tl - 1) * 5}% damage and health` : 'Upgrade to level up');
+  setText($('tl-count'), top ? 'Max level' : `${total} / ${to} upgrades`);
+  $('tl-fill').style.width = (top ? 100 : (total - from) / (to - from) * 100) + '%';
+  for (const c of cards) {
+    const u = UPGRADES[c.k], lv = perm[c.k], max = lv >= PERM_MAX, now = u.show(valueAt(c.k, lv));
+    setText(c.lv, 'Lv ' + lv);
+    setText(c.val, max ? now : now + ' → ' + u.show(valueAt(c.k, lv + 1)));
+    setText(c.cost, max ? 'Max' : fmt(permCost(c.k)));
+    c.coin.style.display = max ? 'none' : '';
+    c.el.setAttribute('aria-disabled', max || wallet[permLoot(c.k)] < permCost(c.k));
+  }
+}
+
+function refresh() {
+  if (screen_ === 'perm') return refreshPerm();
+  document.body.classList.toggle('in-siege', siegeRun); setText($('quit'), siegeRun ? 'End run' : 'Quit to home');
+  if (siegeRun) setText($('run-dust'), fmt(S.dust)); else fillRow('found', S.found);
+  setText($('coins'), fmt(S.coins));
+  setText($('clock'), siegeRun ? 'Wave ' + Math.max(1, S.wave) : S.wave > CFG.waves ? 'Boss' : `Wave ${Math.max(1, S.wave)}/${CFG.waves}`);
+  $('boss').hidden = !boss || S.over;
+  if (boss) { setText($('boss-name'), boss.name); $('boss-fill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%'; }
+  for (const c of cards) {
+    const u = UPGRADES[c.k], max = isMax(c.k), now = u.show(stat(c.k));
+    setText(c.val, max ? now : now + ' → ' + u.show(valueAt(c.k, level(c.k) + 1)));
+    setText(c.cost, max ? 'Max' : fmt(costOf(c.k)));
+    c.coin.style.display = max ? 'none' : '';
+    const off = String(S.over || max || S.coins < costOf(c.k));
+    if (c.el.getAttribute('aria-disabled') !== off) c.el.setAttribute('aria-disabled', off);
+  }
+}
+
+
+
+// ---------- Sound effects ----------
+// Every sound effect is made by the phone itself. Only the music comes from files.
+let soundOn = true, audio = null, noise = null, soundAt = {};
+try { soundOn = localStorage.getItem('tower-sound') !== 'off'; } catch {}
+// Music: one track for battle, one for every other screen. Each file is a loop with .1 seconds of overlap at both ends.
+const MUSIC = { home: { file: 'music/home.mp3', length: 33.88235 }, battle: { file: 'music/battle.mp3', length: 27.82609 } };
+let musicOn = true, playing = null;
+try { musicOn = localStorage.getItem('tower-music') !== 'off'; } catch {}
+async function loadMusic(m) {
+  if (m.loading) return;
+  m.loading = true;
+  try { m.sound = await audio.decodeAudioData(await (await fetch(m.file)).arrayBuffer()); } catch { setTimeout(() => { m.loading = false; }, 2e4); }
+}
+function runMusic() {                 // runs every frame: picks the track and fades between them
+  if (!audio || audio.state !== 'running') return;
+  const want = musicOn ? (screen_ === 'battle' ? 'battle' : 'home') : null, m = MUSIC[want];
+  if (m && !m.sound) loadMusic(m);
+  const now = audio.currentTime;
+  if (playing && playing.name !== want) {
+    playing.gain.gain.cancelScheduledValues(now); playing.gain.gain.setTargetAtTime(0, now, .18);
+    playing.source.stop(now + 1); playing = null;
+  }
+  if (m?.sound && !playing) {
+    const source = audio.createBufferSource(), gain = audio.createGain();
+    source.buffer = m.sound; source.loop = true; source.loopStart = .1; source.loopEnd = .1 + m.length;
+    gain.gain.value = 0; source.connect(gain).connect(audio.destination); source.start(now, .1);
+    playing = { name: want, source, gain, level: -1 };
+  }
+  if (playing) {                      // quieter while paused, after a battle and during ads
+    const level = !$('ad').hidden ? 0 : screen_ === 'battle' && (paused || S.over || tip) ? .1 : .24;
+    if (level !== playing.level) { playing.level = level; playing.gain.gain.cancelScheduledValues(now); playing.gain.gain.setTargetAtTime(level, now, .25); }
+  }
+}
+function setMusic(on) {
+  musicOn = on; try { localStorage.setItem('tower-music', on ? 'on' : 'off'); } catch {}
+  for (const b of document.querySelectorAll('.music')) b.textContent = 'Music: ' + (on ? 'on' : 'off');
+  if (on) wakeSound();
+}
+// Silence when the player leaves the game, and carry on when they return.
+document.addEventListener('visibilitychange', () => { if (audio) document.hidden ? audio.suspend() : audio.resume(); });
+
+function wakeSound() {                // phones only allow sound after a tap
+  if (!soundOn && !musicOn) return;
+  try {
+    if (!audio) {
+      audio = new (window.AudioContext || window.webkitAudioContext)();
+      noise = audio.createBuffer(1, audio.sampleRate / 2, audio.sampleRate);
+      const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+      audio.out = audio.createDynamicsCompressor(); audio.out.connect(audio.destination);
+    }
+    if (audio.state === 'suspended') audio.resume();
+  } catch { audio = null; }
+}
+function tone(type, from, to, length, volume, wait = 0) {
+  const t = audio.currentTime + wait, o = audio.createOscillator(), g = audio.createGain();
+  o.type = type; o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(to, t + length);
+  g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(volume, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+  o.connect(g).connect(audio.out); o.start(t); o.stop(t + length + .02);
+}
+function puff(freq, length, volume, wait = 0) {
+  const t = audio.currentTime + wait, n = audio.createBufferSource(), f = audio.createBiquadFilter(), g = audio.createGain();
+  n.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = .8;
+  g.gain.setValueAtTime(volume, t); g.gain.exponentialRampToValueAtTime(.0001, t + length);
+  n.connect(f).connect(g).connect(audio.out); n.start(t); n.stop(t + length);
+}
+const tune = (notes, gap, type, volume, length = .22) => notes.forEach((f, i) => tone(type, f, f, length, volume, i * gap));
+const SOUNDS = {                      // [shortest time between two, what it plays]
+  shoot: [.07, () => { tone('triangle', 620, 240, .07, .09); puff(2600, .04, .05); }],
+  pop: [.05, () => { const k = rand(.85, 1.2); tone('sine', 300 * k, 720 * k, .1, .16); puff(900, .07, .08); }],
+  coin: [.06, () => { tone('square', 990, 990, .05, .035); tone('square', 1320, 1320, .1, .035, .05); }],
+  hurt: [.18, () => { tone('sawtooth', 150, 60, .16, .16); puff(320, .13, .22); }],
+  buy: [.05, () => tune([523, 784], .06, 'triangle', .15, .13)],
+  wave: [.5, () => tune([392, 523], .11, 'triangle', .13)],
+  boss: [1, () => { tone('sawtooth', 110, 52, .9, .2); tone('square', 82, 44, .9, .1); puff(180, .5, .3); }],
+  blast: [.3, () => { tone('sine', 190, 38, .4, .3); puff(500, .3, .2); }],
+  win: [1, () => tune([523, 659, 784, 1047, 1319], .11, 'triangle', .19, .34)],
+  lose: [1, () => tune([392, 330, 262, 196], .16, 'triangle', .18, .34)],
+  level: [1, () => { tune([392, 523, 659, 784, 1047], .08, 'square', .06, .3); tune([784, 1047, 1319], .1, 'sine', .14, .6); puff(5000, .5, .05); }],
+  prize: [.3, () => tune([659, 880, 1175, 1568], .07, 'triangle', .15, .26)],
+  tap: [.04, () => tone('sine', 520, 420, .05, .09)],
+  clank: [.06, () => { tone('square', 1900, 1500, .05, .05); puff(4200, .05, .09); }],
+  dust: [.5, () => tune([1319, 1760, 2093, 2637], .06, 'sine', .13, .3)]
+};
+function sfx(name) {
+  if (!audio || !soundOn || audio.state !== 'running') return;
+  const [gap, play] = SOUNDS[name];
+  if (audio.currentTime - (soundAt[name] ?? -9) < gap) return;
+  soundAt[name] = audio.currentTime;
+  try { play(); } catch {}
+}
+function setSound(on) {
+  soundOn = on; try { localStorage.setItem('tower-sound', on ? 'on' : 'off'); } catch {}
+  for (const b of document.querySelectorAll('.sound')) b.textContent = 'Sounds: ' + (on ? 'on' : 'off');
+  if (on) { wakeSound(); sfx('tap'); }
+}
+addEventListener('pointerdown', wakeSound, true);
+addEventListener('click', e => { if (e.target.closest('button:not(.card)')) sfx('tap'); }, true);
+
+// ---------- Daily rewards, missions and events ----------
+const DAILY = 'tower-daily';
+const dayNumber = () => { const d = new Date(); return Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5); };
+const freshDay = () => ({ day: dayNumber(), ads: 0, count: {}, claimed: [] });
+let daily = { ...freshDay(), logins: 0, lastLogin: 0, event: { id: 0, count: 0, claimed: false } };
+try { daily = { ...daily, ...JSON.parse(localStorage.getItem(DAILY) || '{}') }; } catch {}
+function saveDaily() { try { localStorage.setItem(DAILY, JSON.stringify(daily)); } catch {} }
+function newDay() {                   // called often: starts a new day or event when it is time
+  if (daily.day !== dayNumber()) Object.assign(daily, freshDay());
+  const id = Math.floor(dayNumber() / 2);
+  if (daily.event.id !== id) daily.event = { id, count: 0, claimed: false };
+}
+
+// A new event starts every two days.
+const EVENTS = [
+  { name: 'Ruby Rush', color: 'rubies', text: 'Red enemies show up 2.5 times as often.', goal: 60, ask: 'Beat 60 red enemies', track: 'rubies' },
+  { name: 'Boss Bash', boss: 2, icon: 'gems', text: 'Bosses pay double prizes.', goal: 8, ask: 'Beat 8 bosses', track: 'win' },
+  { name: 'Emerald Hunt', color: 'emeralds', text: 'Green enemies show up 2.5 times as often.', goal: 50, ask: 'Beat 50 green enemies', track: 'emeralds' },
+  { name: 'Sapphire Storm', color: 'sapphires', text: 'Blue enemies show up 2.5 times as often.', goal: 40, ask: 'Beat 40 blue enemies', track: 'sapphires' }
+];
+const EVENT_GEMS = 10;
+function eventNow() { return EVENTS[Math.floor(dayNumber() / 2) % EVENTS.length]; }
+function timeLeft(days) {             // until midnight, plus extra whole days
+  const now = new Date(), end = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1 + days), m = Math.ceil((end - now) / 6e4), h = Math.floor(m / 60);
+  return h >= 24 ? `${Math.floor(h / 24)}d ${h % 24}h` : h ? `${h}h ${m % 60}m` : `${m}m`;
+}
+const eventLeft = () => timeLeft(1 - dayNumber() % 2);
+
+// Three missions a day. Rewards grow with the levels a player has beaten.
+const MISSIONS = [
+  { id: 'kill', text: 'Beat 200 enemies', goal: 200, pay: 'rubies' }, { id: 'win', text: 'Beat 2 bosses', goal: 2, pay: 'sapphires' },
+  { id: 'big', text: 'Beat 25 big enemies', goal: 25, pay: 'emeralds' }, { id: 'play', text: 'Finish 4 battles', goal: 4, pay: 'rubies' },
+  { id: 'buy', text: 'Buy 40 upgrades in battle', goal: 40, pay: 'emeralds' }, { id: 'coins', text: 'Collect 250 coins', goal: 250, pay: 'sapphires' }
+];
+const missionsToday = () => { const d = dayNumber(); return [0, 1, 2].map(i => MISSIONS[(d + i * 2 + (d % 5 > 2 ? i % 2 : 0)) % MISSIONS.length]).filter((m, i, a) => a.indexOf(m) === i); };
+const scaled = n => Math.round(n * (1 + cleared / 20));
+const LOGINS = [{ rubies: 25 }, { sapphires: 25 }, { emeralds: 25 }, { gems: 5 }, { rubies: 30, emeralds: 30, sapphires: 30 }, { gems: 10 }, { rubies: 60, emeralds: 60, sapphires: 60, gems: 20 }];
+const loginReady = () => daily.lastLogin !== dayNumber();
+const loginPrize = i => Object.fromEntries(Object.entries(LOGINS[i]).map(([k, n]) => [k, k === 'gems' ? n : scaled(n)]));
+
+function track(id, n = 1) {
+  newDay();
+  daily.count[id] = (daily.count[id] || 0) + n;
+  if (eventNow()?.track === id) daily.event.count++;
+  saveDaily();
+}
+function give(prize) {
+  for (const k in prize) wallet[k] += prize[k];
+  saveWallet(); sfx('prize');
+  toast(Object.entries(prize).map(([k, n]) => `<span>+${fmt(n)} ${iconSvg(k)}</span>`).join(''));
+}
+let toastTimer = 0;
+function toast(html) {
+  $('toast').innerHTML = html; $('toast').classList.add('on');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => $('toast').classList.remove('on'), 2200);
+}
+
+// Ads are always the player's choice. This stands in for a real ad until the Google Play version.
+let adTimer = 0;
+function watchAd(done, name) {
+  if (!$('ad').hidden) return;
+  if (owned.adfree) { done(); return; }   // the ad-free pass gives the reward right away
+  play.ads++; store(PLAY, play); sendStat('design', 'ad:' + name);
+  let left = 3;
+  $('ad').hidden = false; $('ad-count').textContent = left;
+  adTimer = setInterval(() => {
+    $('ad-count').textContent = --left;
+    if (left <= 0) { clearInterval(adTimer); $('ad').hidden = true; done(); }
+  }, 1000);
+}
+
+// 2x speed: free for 30 minutes after an ad, or always with the ad-free pass
+const canSpeed = () => owned.adfree || Date.now() < owned.boost;
+let fast = false;
+function setFast(on) { fast = on; $('speed').textContent = on ? '2x' : '1x'; $('speed').classList.toggle('on', on); }
+function pressSpeed() {
+  if (S.over) return;
+  if (fast || canSpeed()) return setFast(!fast);
+  popup('Double speed', '<p>Watch an ad to play at 2x speed for 30 minutes.</p>', [['Watch ad', () => watchAd(() => { owned.boost = Date.now() + 18e5; saveOwned(); setFast(true); }, 'speed'), 'ad'], ['Not now']]);
+}
+
+// ---------- Pop-up window ----------
+function popup(title, html, buttons) {
+  $('pop-title').textContent = title; $('pop-body').innerHTML = html;
+  $('pop-buttons').replaceChildren(...buttons.map(([text, act, look], i) => {
+    const b = document.createElement('button');
+    b.className = 'big ' + (look === 'ad' ? 'gold' : i ? 'plain' : '');
+    if (look === 'ad' && !owned.adfree) b.innerHTML = '<svg viewBox="0 0 24 24"><use href="#i-ad"/></svg>';
+    b.append(text);
+    b.onclick = () => { $('pop').hidden = true; act?.(); };
+    return b;
+  }));
+  $('pop').hidden = false;
+}
+
+// ---------- Loot while away, level chests and the starter offer ----------
+const SEEN = 'tower-seen', CHESTS = 'tower-chests', AWAY_HOURS = 8;
+let chests = store(CHESTS) ?? 0, back = true;
+// The AFK chest fills from the moment it was last collected, even while the game is closed.
+if (!store(SEEN)) store(SEEN, Date.now());
+// Everyone's first chest is already full, so new players see right away what it does.
+let gift = store('tower-first-loot') !== 'taken';
+if (gift) { store(SEEN, Date.now() - AWAY_HOURS * 36e5); back = false; }
+const afkHours = () => Math.min(AWAY_HOURS, Math.max(0, (Date.now() - store(SEEN)) / 36e5));
+const AFK_MIN = 1 / 6;                // ten minutes before there is anything to collect
+let leftAt = 0;
+document.addEventListener('visibilitychange', () => { if (document.hidden) leftAt = Date.now(); else if (Date.now() - leftAt > 6e5) back = true; });
+const shortTime = h => { const m = Math.floor(h * 60); return m >= 60 ? Math.floor(m / 60) + 'h' + (m % 60 ? '\u00a0' + m % 60 + 'm' : '') : m + 'm'; };
+function openAfk() {
+  const h = afkHours(), full = h >= AWAY_HOURS;
+  if (h < AFK_MIN) return popup('Free Loot', `<div class="chest">${CHEST}</div><p>Your tower collects loot while you're away, for up to ${AWAY_HOURS} hours.</p><p>First loot in ${Math.ceil((AFK_MIN - h) * 60)} min.</p>`, [['OK']]);
+  const loot = awayLoot(h), done = p => { store(SEEN, Date.now() - (owned.test ? 36e5 : 0)); gift = false; store('tower-first-loot', 'taken'); give(p); };   // test mode refills it at once
+  popup('Free Loot', `<p>${gift ? 'Your first chest is full! It fills up again while you\'re away.' : `While you were away, your tower collected ${shortTime(h)} of loot${full ? '. The chest is full!' : '.'}`}</p>${bigPrize(loot)}`,
+    [['Collect', () => done(loot)], ['Double it', () => watchAd(() => done(twice(loot)), 'away'), 'ad'], ...(full ? [] : [['Keep filling']])]);
+}
+function showAfk() {                  // the chest button on the home screen
+  const h = afkHours();
+  $('afk').hidden = !cleared;
+  setText($('afk-time'), h >= AWAY_HOURS ? 'Chest full!' : h >= AFK_MIN ? 'Tap to claim' : `Ready in ${Math.ceil((AFK_MIN - h) * 60)}m`);
+  $('afk').classList.toggle('ready', h >= AFK_MIN);
+}
+function awayLoot(hours) { const n = Math.floor(hours * (CFG.prize + CFG.prizeLevel * cleared) * .3) + 1; return { rubies: n, sapphires: n, emeralds: n }; }
+const twice = p => Object.fromEntries(Object.entries(p).map(([k, n]) => [k, n * 2]));
+const bigPrize = p => `<div class="loot prizes">${prizeHtml(p)}</div>`;
+function chestPrize(n) { const c = Math.round((CFG.prize + CFG.prizeLevel * n * 10) * 3); return { rubies: c, sapphires: c, emeralds: c, gems: 10 + n * 5 }; }
+const STARTER = { rubies: 150, sapphires: 150, emeralds: 150, gems: 120 };
+function greet() {                    // at most one pop-up at a time, only on a calm home screen
+  if (screen_ !== 'home' || tip || !$('pop').hidden || !$('help').hidden || !$('ad').hidden || !$('over').hidden && !S.won) return;
+  if (back) { back = false; if (cleared && afkHours() >= 1) return openAfk(); }
+  if (openChest()) return;
+  if (siegeOpen() && !siege.told && !siege.seen) {
+    siege.told = true; saveSiege();
+    return popup('The Siege is open!', `<div class="hero small">${HERO}</div><p>Fight endless waves under the blood moon, collect relics and climb the league.</p>`, [['Take me there', () => show('siege')], ['Later']]);
+  }
+  if (cleared >= 1 && lesson >= 5 && !owned.offered && !owned.starter) {
+    owned.offered = true; saveOwned();
+    popup('Starter pack', `<p>A one-time head start for new players.</p>${bigPrize(STARTER)}`, [['$1.99', () => buyReal('starter')], ['Maybe later']]);
+  }
+}
+function openChest() {
+  if (Math.floor(cleared / 10) <= chests) return false;
+  const n = chests + 1, prize = chestPrize(n);
+  popup(`Level ${n * 10} chest`, `<div class="chest">${CHEST}</div>${bigPrize(prize)}`, [['Open it', () => { chests = n; store(CHESTS, n); give(prize); }]]);
+  sfx('level');
+  return true;
+}
+
+// ---------- The Siege ----------
+const SIEGE_WORLD = { name: 'Siege', base: '#41344b', dark: '#372b41', light: '#4d3e57', line: '#2c2135', stone: ['#221a2b', '#7f738a'], plant: '#5b4a4f', extra: 'ruin', ring: '#ffd9c9', hot: '#ff5340' };
+const SIEGE = {
+  opens: 10, free: 3, ads: 2, gemRuns: [20, 40, 60, 80, 100],
+  startHp: 3.2, startDamage: 2.3, boss: .36,     // compared with campaign level 1
+  hp: 1.17, damage: 1.105,            // how much tougher each wave is than the one before
+  extraHp: 1.01, extraDamage: 1.004,     // on top of that after the first boss, because of the powers
+  rageAfter: 40,                      // seconds before a wave that drags on turns furious
+  milestoneGems: 10
+};
+const tougher = k => SIEGE[k] ** S.wave * SIEGE[k === 'hp' ? 'extraHp' : 'extraDamage'] ** Math.max(0, S.wave - 10);
+const siegeSize = w => Math.min(30, Math.round(7 + w * .45));
+const siegeGap = w => Math.max(.28, 1.05 - w * .017);
+// Dustlings are common early, then rarer but worth more. A run gives about 20 dust on average.
+const dustChance = w => w < 2 ? 0 : w < 10 ? .65 : w < 30 ? .38 : .14, dustWorth = w => w < 30 ? 2 : 3;
+// Campaign creatures come from the first wave, the Siege's own join later.
+const SIEGE_MOBS = [
+  { kind: null, from: 1, chance: 20 }, { kind: 'beetle', from: 1, chance: 14 }, { kind: 'bat', from: 1, chance: 14 }, { kind: 'crab', from: 1, chance: 14 }, { kind: 'imp', from: 1, chance: 14 },
+  { kind: 'skeleton', from: 5, chance: 15, color: '#ece5d0' }, { kind: 'bomber', from: 8, chance: 9, color: '#4a4757' }, { kind: 'ghost', from: 12, chance: 12, color: '#cfe0ff' }, { kind: 'shaman', from: 15, chance: 7, color: '#2f9c78' }
+];
+Object.assign(CREATURES, {
+  skeleton: { hp: .9, speed: .9, damage: 1.1 }, bomber: { hp: .7, speed: 1.45, damage: 2.6 }, ghost: { hp: .8, speed: 1.05, damage: 1 }, shaman: { hp: 1.2, speed: .8, damage: .8 }
+});
+const LORD = { name: 'Siege Lord', loot: 'coins', power: 'lord', hp: 1.5 };
+
+// ---- Relics
+const RARITY = [
+  { name: 'Grey', color: '#8d949b' }, { name: 'Green', color: '#35a847' }, { name: 'Blue', color: '#2f77ea' },
+  { name: 'Purple', color: '#9046d6' }, { name: 'Legendary', color: '#f0a010' }, { name: 'Mythic', color: '#e8332a' }
+];
+const RELICS = {
+  sun: { name: 'Sun Idol', from: 'Desert', power: [.05, .12, .25, .5, .9, 1.5], text: v => `+${pct(v)} damage`, art: ['M24 4L28 13L37 9L34 18L44 22L35 27L40 36L30 34L27 44L22 35L13 39L16 30L5 27L14 22L8 13L18 15z', '#ffc62e', '#8a5a08'], mark: 'M24 17A7 7 0 1 1 23.900 17z' },
+  heart: { name: 'Heartwood', from: 'Forest', power: [.05, .12, .25, .5, .9, 1.5], text: v => `+${pct(v)} health`, art: ['M24 43C8 32 5 23 7 15C9 7 19 5 24 13C29 5 39 7 41 15C43 23 40 32 24 43z', '#5fbf4a', '#24561a'], mark: 'M24 18V36M24 25L17 20M24 29L31 23' },
+  eye: { name: 'Frozen Eye', from: 'Frostlands', power: [.02, .04, .07, .12, .18, .25], text: v => `Slows mobs by ${+(v * 100).toFixed(1)}%`, art: ['M3 24C12 9 36 9 45 24C36 39 12 39 3 24z', '#bfe9ff', '#235a86'], mark: 'M24 15A9 9 0 1 1 23.900 15zM24 20V28' },
+  prism: { name: 'Prism', from: 'Crystal Cave', power: [.1, .25, .5, 1, 1.8, 3], text: v => `+${pct(v)} critical damage`, art: ['M24 3L40 16L34 42H14L8 16z', '#d48bff', '#4a1c78'], mark: 'M8 16H40M24 3L18 16L24 42L30 16z' },
+  ember: { name: 'Ember Core', from: 'Volcano', power: [.1, .22, .45, .8, 1.3, 2], text: v => `Burns nearby mobs, ${pct(v)} damage a second`, art: ['M24 3C27 13 39 17 38 30C37 39 31 45 24 45C17 45 10 39 10 30C10 23 15 21 16 13C20 15 21 18 21 21C24 17 25 10 24 3z', '#ff6a1c', '#7a1f10'], mark: 'M24 27C29 31 29 39 24 41C19 39 19 32 24 27z' },
+  crown: { name: "Warlord's Crown", from: 'League prizes only', power: [.05, .12, .25, .45, .7, 1], text: v => `Makes your other relics ${pct(v)} stronger`, art: ['M6 38L3 13L15 23L24 6L33 23L45 13L42 38z', '#ffd34d', '#7a4a06'], mark: 'M8 33H40M24 25V28' }
+};
+const WORLD_RELICS = ['sun', 'heart', 'eye', 'prism', 'ember'], DUST_PER_RELIC = 10;
+const DUST = { text: '#fff1b0' };
+const DUST_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9z" fill="#ffe27a" stroke="#5a3a08" stroke-width="1.800" stroke-linejoin="round"/><path d="M12 7L13.500 10.500L17 12L13.500 13.500L12 17L10.500 13.500L7 12L10.500 10.500z" fill="#fff"/></svg>';
+function relicSvg(id, rarity) {       // rarity -1 means not found yet
+  const a = RELICS[id].art, off = rarity < 0;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${a[0]}" fill="${off ? '#b9a88a' : a[1]}" stroke="${off ? '#8a7a60' : a[2]}" stroke-width="3" stroke-linejoin="round"/><path d="${RELICS[id].mark}" fill="${off ? 'none' : 'rgba(255,255,255,.55)'}" stroke="${off ? '#8a7a60' : a[2]}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+
+// ---- Saved Siege progress
+const SIEGE_KEY = 'tower-siege';
+const siege = { dust: 0, best: 0, milestone: 0, day: 0, used: 0, adRuns: 0, gemRuns: 0, skip: true, seen: false, relics: {}, league: { rank: 0, week: 0, score: 0 }, ...store(SIEGE_KEY) };
+for (const id in RELICS) siege.relics[id] = Object.assign([0, 0, 0, 0, 0, 0], siege.relics[id]);
+function saveSiege() { store(SIEGE_KEY, siege); }
+const siegeOpen = () => cleared >= SIEGE.opens - 1 || owned.test;
+const relicRank = id => { for (let i = 5; i >= 0; i--) if (siege.relics[id][i]) return i; return -1; };
+function relicPower(id) {             // the best relic of each type always counts
+  const r = relicRank(id);
+  if (r < 0) return 0;
+  return RELICS[id].power[r] * (id === 'crown' ? 1 : 1 + relicPower('crown'));
+}
+function makeRelics(n) {              // 10 dust makes one random grey relic
+  const made = {};
+  for (; n > 0 && siege.dust >= DUST_PER_RELIC; n--) { siege.dust -= DUST_PER_RELIC; const id = WORLD_RELICS[Math.floor(Math.random() * 5)]; siege.relics[id][0]++; made[id] = (made[id] || 0) + 1; }
+  saveSiege();
+  return made;
+}
+const mergesReady = () => Object.values(siege.relics).some(c => c.slice(0, 5).some(n => n >= 3));
+function mergeAll() {                 // three of the same become one of the next rarity
+  const up = [];
+  for (const id in siege.relics) {
+    const c = siege.relics[id], before = relicRank(id);
+    for (let i = 0; i < 5; i++) { const k = Math.floor(c[i] / 3); c[i] -= k * 3; c[i + 1] += k; }
+    if (relicRank(id) > before) up.push(id);
+  }
+  saveSiege();
+  return up;
+}
+
+// ---- Runs
+function siegeDay() { if (siege.day !== dayNumber()) Object.assign(siege, { day: dayNumber(), used: 0, adRuns: 0, gemRuns: 0 }); }
+function nextRun() {                  // what the next run costs
+  siegeDay();
+  if (owned.test) return { type: 'free', label: 'Start run', note: 'Test mode: unlimited runs' };
+  if (siege.used < SIEGE.free) return { type: 'free', label: 'Start run', note: `${SIEGE.free - siege.used} of ${SIEGE.free} free runs left today` };
+  if (siege.adRuns < SIEGE.ads) return { type: 'ad', label: owned.adfree ? 'Bonus run' : 'Watch ad for a run', note: `${SIEGE.ads - siege.adRuns} bonus runs left today` };
+  if (siege.gemRuns < SIEGE.gemRuns.length) return { type: 'gems', cost: SIEGE.gemRuns[siege.gemRuns], label: 'Buy a run', note: `${SIEGE.gemRuns.length - siege.gemRuns} left to buy today. The price goes up each time.` };
+  return { type: 'none', label: 'No runs left', note: `New runs in ${timeLeft(0)}` };
+}
+const siegeStart = () => siege.skip && siege.best >= 20 ? Math.floor(siege.best / 2) : 1;
+function startSiege() {
+  if (siege.run) return continueSiege();
+  const run = nextRun();
+  if (run.type === 'none') return;
+  if (run.type === 'ad') return watchAd(() => { siegeDay(); siege.adRuns++; enterSiege(); }, 'siege_run');
+  if (run.type === 'gems') { if (wallet.gems < run.cost) { toast('Not enough gems'); return; } wallet.gems -= run.cost; saveWallet(); siege.gemRuns++; } else if (!owned.test) siege.used++;
+  enterSiege();
+}
+function enterSiege() {
+  saveSiege();
+  siegeRun = true;
+  const from = siegeStart();
+  restart();
+  if (from > 1) {                     // skipping the easy waves still pays for them
+    let coins = 0, dust = 0;
+    for (let w = 1; w < from; w++) { coins += siegeSize(w) * 1.45 * (1 + stat('bounty')); dust += dustChance(w) * dustWorth(w) * .75; }
+    S.wave = from - 1; S.coins = Math.round(coins); addDust(Math.floor(dust));
+    S.picks = Math.floor((from - 1) / 10); S.pickIn = .5;     // and still gives the powers
+  }
+  noteRun(S.wave + 1); saveSiege();   // saved from the very start, even before the first wave
+  openTab('attack'); show('battle');
+  sendStat('design', 'siege:start');
+}
+function addDust(n) { if (S.noDust && S.noDust === S.wave) return; siege.dust += n; S.dust += n; if (siege.run) siege.run.got = true; saveSiege(); }
+// A run is noted down at every wave, so closing the game never loses one.
+function noteRun(w) { siege.run = { wave: w, coins: S.coins, lv: { ...S.lv }, hp: S.hp, dust: S.dust, revived: S.revived, bestBefore: S.bestBefore, got: S.noDust === w, powers: { ...S.powers }, picks: S.picks, stood: S.stood }; }
+function continueSiege() {
+  const run = siege.run;
+  siegeRun = true; restart();
+  Object.assign(S, { wave: run.wave - 1, coins: run.coins, lv: { ...S.lv, ...run.lv }, dust: run.dust, revived: run.revived, bestBefore: run.bestBefore, noDust: run.got ? run.wave : 0, powers: { ...run.powers }, picks: run.picks || 0, pickIn: .8, stood: !!run.stood });
+  showHeld();
+  S.hp = Math.max(1, Math.min(run.hp, stat('health')));
+  openTab('attack'); show('battle');
+}
+
+// ---- Waves
+function siegeWaves(dt) {
+  if (waveBreak > 0) {
+    waveBreak -= dt;
+    if (waveBreak > 0) return;
+    S.wave++;
+    S.bossDue = S.wave % 10 === 0;
+    S.left = Math.round(siegeSize(S.wave) * (S.bossDue ? .5 : 1));
+    S.dustIn = S.noDust !== S.wave && Math.random() < dustChance(S.wave) ? rand(1, 7) : 0;
+    spawnTimer = 0; S.waveTime = 0; S.rage = 1;
+    reachWave(S.wave);
+    sfx(S.bossDue ? 'boss' : 'wave');
+    banner = { text: S.bossDue ? 'Boss: ' + siegeBoss(S.wave).name : 'Wave ' + S.wave, life: S.bossDue ? 2.2 : 1.4 };
+    if (S.bossDue) { spawnBoss(siegeBoss(S.wave)); S.bossDue = false; }
+  }
+  S.waveTime += dt;
+  if (S.waveTime > SIEGE.rageAfter) {
+    if (S.rage === 1) { banner = { text: 'Blood rage!', life: 2 }; sfx('boss'); }
+    S.rage = 1 + (S.waveTime - SIEGE.rageAfter) * .08;
+  }
+  if (S.dustIn > 0) { S.dustIn -= dt; if (S.dustIn <= 0) { S.dustIn = 0; spawnDustling(); } }
+  spawnTimer -= dt;
+  if (S.left > 0 && spawnTimer <= 0) { spawnEnemy(); S.left--; spawnTimer += siegeGap(S.wave); }
+  if (S.left === 0 && !S.dustIn && !boss && enemies.filter(e => !e.dust).length <= 1) waveBreak = .8;
+}
+const siegeBoss = w => w % 50 === 0 ? LORD : BOSSES[(w / 10 - 1) % BOSSES.length];
+function reachWave(w) {               // scores count the moment a wave starts
+  checkWeek(); noteRun(w);
+  if (w > siege.league.score) siege.league.score = w;
+  if (w > siege.best) siege.best = w;
+  let gems = 0;
+  while (siege.milestone + 10 <= siege.best) { siege.milestone += 10; gems += SIEGE.milestoneGems; }
+  saveSiege();
+  if (gems) give({ gems });
+}
+function siegeMob(e) {                // turns a new enemy into one of the Siege's mobs
+  const m = pick(SIEGE_MOBS.filter(m => S.wave >= m.from));
+  if (m.kind === 'skeleton') e.guard = 3;
+  if (m.kind === 'shaman') e.timer = 2.5;
+  return m;
+}
+function spawnDustling() {
+  // Runs straight across the ring and out the other side.
+  const a = rand(0, TAU), b = a + Math.PI + rand(-.55, .55), d = Math.max(W, H) / 2 + 40, far = Math.max(stat('range') + 60, Math.min(d, 260));
+  const x = Math.cos(a) * far, y = Math.sin(a) * far, dx = Math.cos(b) * far - x, dy = Math.sin(b) * far - y, n = Math.hypot(dx, dy);
+  const hp = CFG.enemyHp * 4 * SIEGE.startHp * tougher('hp');
+  enemies.push({ dust: dustWorth(S.wave), x, y, vx: dx / n, vy: dy / n, path: n, gone: 0, r: 15, hp, maxHp: hp, incoming: 0, push: 0, lunge: 0, damage: 0, pays: 0, speed: 62, wobble: 0, flash: 0, color: '#ffe27a' });
+  sfx('dust');
+}
+function moveDustling(e, dt, slow) {
+  const v = e.speed * (inRing(e) ? slow : 1) * (power('lure') ? .6 : 1) * dt;
+  e.x += e.vx * v; e.y += e.vy * v; e.gone += v; e.wobble += dt * 11; e.flash = Math.max(0, e.flash - dt * 7);
+  if (Math.random() < dt * 14) bits.push({ x: e.x + rand(-8, 8), y: e.y + rand(-8, 8), vx: rand(-12, 12), vy: rand(-30, -8), r: rand(1.5, 3), life: 1, color: Math.random() < .5 ? '#fff' : '#ffe27a' });
+  if (e.gone >= e.path) { e.hp = 0; floats.push({ x: e.x * .85, y: e.y * .85, text: 'Escaped!', life: 1.3 }); }
+}
+function siegeUpkeep(dt) {            // ghosts, bombers, shamans and the Ember Core
+  if (S.wave > 0 && S.time - (S.noted || 0) > 2) {
+    S.noted = S.time;
+    if (!siege.run) { noteRun(S.wave); siege.run.got = true; }
+    siege.run.hp = S.hp; saveSiege();
+  }
+  const burn = relicPower('ember') * stat('damage') * dt, near = stat('range') * .6;
+  for (const e of enemies) {
+    if (e.hp <= 0) continue;
+    const d = Math.hypot(e.x, e.y);
+    if (e.kind === 'ghost') e.hidden = d > stat('range') * .5;
+    if (e.kind === 'bomber' && d <= towerSize() + e.r) {
+      if (!blocked()) S.hp -= e.damage * S.rage * (1 - stat('armor')); tower.hurt = 1; e.hp = 0; sfx('blast'); burst(e.x, e.y, '#ff8a1c', 26);
+    }
+    if (e.kind === 'shaman' && (e.timer -= dt) <= 0) {
+      e.timer = 2.5; e.glow = 1;
+      for (const o of enemies) if (o !== e && !o.dust && !o.boss && o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 75) o.hp = Math.min(o.maxHp, o.hp + o.maxHp * .15);
+    }
+    if (e.glow) e.glow = Math.max(0, e.glow - dt * 1.6);
+    if (burn && !e.hidden && !e.dust && d < near && e.hp > 0 && !(e.shield > 0)) {
+      e.hp -= burn;
+      if (Math.random() < dt * 5) bits.push({ x: e.x, y: e.y - e.r * .5, vx: rand(-14, 14), vy: rand(-46, -20), r: rand(2, 3.5), life: .9, color: '#ff8a1c' });
+      if (e.hp <= 0) { e.hp = .0001; const g = e.guard; e.guard = 0; hurtEnemy(e, 1); e.guard = g; }
+    }
+  }
+}
+function siegeOver() {
+  sfx('lose'); offers();
+  siege.run = null; saveSiege();
+  if (!S.scored) { S.scored = true; addPoints(12); }
+  logBattle('Fail');
+  $('over-title').textContent = 'The tower has fallen';
+  const place = standings().findIndex(p => p.you) + 1, run = nextRun();
+  $('result').innerHTML = `You reached <b>wave ${S.wave}</b>.${S.wave >= siege.best && S.wave > S.bestBefore ? ' New best!' : ''}<br>You're ${ordinal(place)} in ${LEAGUES[siege.league.rank].name}.`;
+  $('haul').hidden = true; $('siege-haul').hidden = false; $('leave').textContent = 'Back to Siege';
+  $('siege-haul').innerHTML = DUST_SVG + 'Relic dust: ' + S.dust;
+  $('again').textContent = 'Run again'; $('again').hidden = run.type !== 'free';
+  $('over').hidden = false;
+}
+
+// ---------- League ----------
+// Nine ranks. Each week a group of 30 plays, and the top 7 move up.
+const LEAGUES = ['Bronze', 'Silver', 'Gold'].flatMap((n, i) => [1, 2, 3].map(k => ({ name: n + ' ' + k, tier: i, step: k, color: ['#c07a3c', '#b8c2cc', '#ffc62e'][i], edge: ['#5e3512', '#4c5661', '#7a4a06'][i] })));
+const GROUP = 30, MOVE_UP = 7, MOVE_DOWN = 5;
+// The wave a player needs, roughly, to finish in the top 7 of each rank.
+const BOT_BAR = [14, 18, 22, 27, 32, 37, 43, 49, 56];
+const PRIZES = [[[2, 0], [1, 0]], [[2, 1], [1, 1]], [[1, 3], [1, 2]]];   // for each tier: [first place, top 7] as [how many, rarity]
+const BOT_NAMES = ['Rusty Bot', 'Sir Clanksalot', 'Bolt Bucket', 'Gizmo Bot', 'Tin Knight', 'Cogsworth Bot', 'Beep Beard', 'Captain Circuit', 'Sprocket Bot', 'Widget Bot', 'Lord Lugnut', 'Robo Rook', 'Copper Bot', 'Dizzy Dynamo', 'Gear Grinder', 'Iron Noodle', 'Lady Laser', 'Madam Motor', 'Nuts N Bolts', 'Oily Bot', 'Piston Pete Bot', 'Queen Quartz Bot', 'Rivet Bot', 'Scrap King', 'Turbo Toaster', 'Uptime Bot', 'Volt Bot', 'Whirly Bot', 'Zappy Bot', 'Buzz Bot', 'Clutch Bot', 'Fuse Box Bot'];
+const weekNumber = () => Math.floor((dayNumber() + 3) / 7);   // weeks start on Monday
+const weekPart = () => { const n = new Date(); return ((dayNumber() + 3) % 7 + (n.getHours() * 60 + n.getMinutes()) / 1440) / 7; };
+const weekDaysLeft = () => 6 - (dayNumber() + 3) % 7;
+const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
+function makeBots(rank, week) {       // the same week and rank always give the same bots
+  let seed = week * 131 + rank * 17 + 5;
+  const r = () => { seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const names = BOT_NAMES.map(n => [r(), n]).sort((a, b) => a[0] - b[0]).map(x => x[1]), bar = BOT_BAR[rank];
+  return Array.from({ length: GROUP - 1 }, (_, i) => {
+    // 6 strong bots, 13 in the middle and 10 easy ones. Their final scores are fixed all week.
+    const final = Math.max(2, Math.round(bar * (i < 6 ? 1.02 + r() * .28 : i < 19 ? .6 + r() * .36 : .28 + r() * .3)));
+    const tries = 3 + Math.floor(r() * 4), when = .2 + r() * .72;
+    return { name: names[i], bot: true, final, runs: [[when, final], ...Array.from({ length: tries }, () => [r() * .95, Math.max(1, Math.round(final * (.5 + r() * .45)))])] };
+  });
+}
+const botScore = (b, part) => b.runs.reduce((m, [t, s]) => t <= part && s > m ? s : m, 0);
+function standings(part = weekPart(), league = siege.league) {
+  return [{ name: 'You', you: true, score: league.score }, ...makeBots(league.rank, league.week).map(b => ({ name: b.name, bot: true, score: botScore(b, part) }))].sort((a, b) => b.score - a.score || (b.you ? 1 : 0) - (a.you ? 1 : 0));
+}
+let weekNews = null;
+function checkWeek() {                // closes last week: prizes, then up, down or stay
+  const l = siege.league, now = weekNumber();
+  if (!l.week) { l.week = now; saveSiege(); return; }
+  if (l.week >= now) return;
+  const place = standings(1).findIndex(p => p.you) + 1, tier = LEAGUES[l.rank].tier, from = l.rank, played = l.score > 0;
+  let prize = null, gems = 0;
+  if (played && place <= MOVE_UP) { prize = PRIZES[tier][place === 1 ? 0 : 1]; siege.relics.crown[prize[1]] += prize[0]; l.rank = Math.min(LEAGUES.length - 1, l.rank + 1); }
+  else if (tier > 0 && place > GROUP - MOVE_DOWN) l.rank--;
+  if (played) { gems = place <= MOVE_UP ? 10 : 5; wallet.gems += gems; saveWallet(); weekNews = { place, from, to: l.rank, prize, gems }; }
+  l.week = now; l.score = 0;
+  saveSiege();
+}
+
+// ---------- Siege page ----------
+const HERO = `<svg viewBox="0 0 360 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#160d20"/><stop offset=".6" stop-color="#4a1a34"/><stop offset="1" stop-color="#8f2b33"/></linearGradient><radialGradient id="moonlight"><stop offset="0" stop-color="#ff6a50" stop-opacity=".75"/><stop offset="1" stop-color="#ff4a3a" stop-opacity="0"/></radialGradient></defs>
+<path d="M0 0H360V170H0z" fill="url(#sky)"/><g fill="#ffd9c9">${[[22, 20], [60, 44], [96, 16], [150, 34], [178, 12], [318, 18], [340, 60], [206, 52], [120, 62], [36, 74]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="${i % 3 ? 1 : 1.6}"/>`).join('')}</g>
+<circle cx="262" cy="56" r="78" fill="url(#moonlight)"/><circle cx="262" cy="56" r="33" fill="#ff5a45"/><g fill="#d93b30"><circle cx="252" cy="48" r="7"/><circle cx="272" cy="64" r="9"/><circle cx="268" cy="41" r="4"/></g>
+<path d="M0 132L40 112L92 126L150 104L214 122L270 108L320 124L360 110V170H0z" fill="#33152c"/>
+<path d="M52 170V84H60V76H68V84H76V76H84V84H92V104H104V96H112V104H120V96H128V104H136V62H143V53H151V62H159V53H167V62H175V53H183V62H190V170z" fill="#1d1024"/><path d="M190 170V108L198 104L203 112L212 106L218 120L230 116V170z" fill="#1d1024"/>
+<g fill="#ffb347"><path d="M64 98h7v12h-7zM158 78h8v14h-8zM148 104h6v11h-6zM172 104h6v11h-6z"/></g><path d="M108 170V146A10 10 0 0 1 128 146V170z" fill="#0d0713"/>
+<path d="M0 156Q90 142 180 154T360 150V170H0z" fill="#120a18"/></svg>`;
+const badge = (i, size = 44) => { const l = LEAGUES[i]; return `<svg viewBox="0 0 48 52" width="${size}" height="${size * 1.08}" aria-hidden="true"><path d="M24 2L45 9V27C45 39 36 46 24 50C12 46 3 39 3 27V9z" fill="${l.color}" stroke="${l.edge}" stroke-width="3.500"/><path d="M24 8L39 13V27C39 36 32 41 24 44z" fill="rgba(255,255,255,.28)"/><text x="24" y="34" text-anchor="middle" font-size="23" fill="${l.edge}" font-family="Lilita One,Arial Black,sans-serif">${l.step}</text></svg>`; };
+const BOT_ICON = '<svg viewBox="0 0 24 24" class="bot" aria-hidden="true"><path d="M12 1V5M4 8H20V20H4zM1 12V16M23 12V16" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linejoin="round"/><circle cx="9" cy="13" r="1.700" fill="currentColor"/><circle cx="15" cy="13" r="1.700" fill="currentColor"/><path d="M9 17H15" stroke="currentColor" stroke-width="1.800"/></svg>';
+let wholeGroup = false;
+const chip = i => `style="--r:${RARITY[i].color}"`;
+const prizeText = ([n, i]) => `${n} ${RARITY[i].name.toLowerCase()} Crown${n > 1 ? 's' : ''}`;
+
+function drawSiege() {
+  siegeDay(); checkWeek();
+  const run = nextRun(), from = siegeStart(), l = siege.league, L = LEAGUES[l.rank], table = standings(), me = table.findIndex(p => p.you), days = weekDaysLeft();
+  const drop = L.tier > 0 ? GROUP - MOVE_DOWN : GROUP;
+  const line = (p, i) => `<li class="${p.you ? 'you' : ''} ${i < MOVE_UP ? 'up' : i >= drop ? 'down' : ''}"><b>${i + 1}</b><span>${p.bot ? BOT_ICON : ''}${p.name}${p.bot ? '<i>BOT</i>' : ''}</span><em>${p.score ? 'Wave ' + p.score : '–'}</em></li>`;
+  const near = table.map((p, i) => [p, i]).filter(([, i]) => wholeGroup || i < 3 || Math.abs(i - me) <= 1 || i === MOVE_UP - 1);
+  const rows = near.map(([p, i], k) => (k && i - near[k - 1][1] > 1 ? '<li class="gap">···</li>' : '') + line(p, i) + (i === MOVE_UP - 1 && l.rank < LEAGUES.length - 1 ? '<li class="mark">Top 7 move up</li>' : '')).join('');
+  const relic = id => {
+    const R = RELICS[id], k = relicRank(id), c = siege.relics[id], next = k < 0 ? 0 : k;
+    return `<div class="relic" ${k < 0 ? '' : chip(k)}><div class="gem">${relicSvg(id, k)}</div><p><b>${R.name}</b>${k < 0 ? `<small>${id === 'crown' ? 'Win it in the league' : R.from + ' relic, not found yet'}</small>` : `<small class="rare">${RARITY[k].name}</small>${R.text(relicPower(id))}`}</p><div class="pips">${RARITY.map((r, i) => `<span ${chip(i)} class="${c[i] ? 'has' : ''}" title="${r.name}">${c[i]}</span>`).join('')}</div></div>`;
+  };
+  const n = Math.floor(siege.dust / DUST_PER_RELIC);
+  $('siege').innerHTML = `<header><h1>Siege</h1><div class="loot money"><span>${DUST_SVG}${fmt(siege.dust)}</span><span>${iconSvg('gems')}${fmt(wallet.gems)}</span></div></header>
+    <div class="hero">${HERO}<p>Best wave<b>${siege.best || '–'}</b></p><button data-do="how" aria-label="How the Siege works">?</button></div>
+    <button class="wide big-run" data-do="run" ${!siege.run && (run.type === 'none' || run.type === 'gems' && wallet.gems < run.cost) ? 'disabled' : ''}>${siege.run ? 'Continue run, wave ' + siege.run.wave : `${run.type === 'ad' && !owned.adfree ? '<svg viewBox="0 0 24 24"><use href="#i-ad"/></svg>' : ''}${run.label}${run.type === 'gems' ? iconSvg('gems') + run.cost : ''}`}</button>
+    <p class="note runs">${run.note}</p>
+    ${siege.best >= 20 && !siege.run ? `<button class="skip" data-do="skip" aria-pressed="${siege.skip}"><i></i>Skip to wave ${Math.floor(siege.best / 2)}, with the coins, dust and powers from the waves before</button>` : ''}
+    <h2>League<small>${days ? days + (days > 1 ? ' days left' : ' day left') : 'Ends tonight'}</small></h2>
+    <div class="league"><div class="rank">${badge(l.rank)}<p><b>${L.name}</b>1 player, ${GROUP - 1} practice bots</p></div>
+      <ol>${rows}</ol><button class="more" data-do="group">${wholeGroup ? 'Show less' : 'Show all 30'}</button>
+      <p class="prizes-line">1st: ${prizeText(PRIZES[L.tier][0])}. Top 7: ${prizeText(PRIZES[L.tier][1])}.${L.tier ? ' Last 5 move down.' : ''}</p></div>
+    <h2>Relics<small>Only work in the Siege</small></h2>
+    <div class="row forge">${DUST_SVG}<p><b>${siege.dust} / ${DUST_PER_RELIC} dust</b>${DUST_PER_RELIC} dust makes a random grey relic</p><button data-do="make" ${n ? '' : 'disabled'}>${n > 1 ? 'Make ' + Math.min(n, 10) : 'Make'}</button></div>
+    <div class="relics">${Object.keys(RELICS).map(relic).join('')}</div>
+    <button class="wide" data-do="merge" ${mergesReady() ? '' : 'disabled'}>${mergesReady() ? 'Merge all' : '3 of a kind to merge'}</button>
+    ${owned.test ? '<h2>Test tools</h2><div class="pair"><button class="wide" data-do="t-dust">+100 dust</button><button class="wide" data-do="t-crown">+3 Crowns</button><button class="wide" data-do="t-week">End week</button></div>' : ''}`;
+}
+function howSiege() {
+  popup('How the Siege works', `<ul class="how"><li>Waves never stop. See how far you get!</li><li><b>Dustlings</b> are glowing stone creatures that run across your ring. Kill them before they escape to get relic dust. <b>Tap one</b> to make your tower aim at it.</li><li>Beat a boss to <b>pick a power</b> for the rest of the run.</li><li>10 dust makes a random grey relic. Merge 3 of the same into a better one.</li><li>Your best wave each week counts in the league. The top 7 move up and win Crowns.</li></ul>`, [['Got it']]);
+}
+function siegeAction(act) {
+  if (act === 'run') startSiege();
+  if (act === 'how') howSiege();
+  if (act === 'skip') { siege.skip = !siege.skip; saveSiege(); }
+  if (act === 'group') wholeGroup = !wholeGroup;
+  if (act === 'make') {
+    const made = makeRelics(10);
+    sfx('level');
+    popup(Object.values(made).reduce((a, b) => a + b, 0) > 1 ? 'New relics!' : 'New relic!', `<div class="found">${Object.entries(made).map(([id, n]) => `<div class="relic" ${chip(0)}><div class="gem">${relicSvg(id, 0)}</div><b>${RELICS[id].name}</b><small>${n > 1 ? n + ' grey' : 'Grey'}</small></div>`).join('')}</div>`, [['Great']]);
+  }
+  if (act === 'merge') {
+    const up = mergeAll();
+    sfx('level');
+    if (up.length) popup('Relics upgraded!', `<div class="found">${up.map(id => `<div class="relic" ${chip(relicRank(id))}><div class="gem">${relicSvg(id, relicRank(id))}</div><b>${RELICS[id].name}</b><small>${RARITY[relicRank(id)].name}</small></div>`).join('')}</div>`, [['Great']]);
+    else toast('Merged!');
+  }
+  if (act === 't-dust') { siege.dust += 100; saveSiege(); }
+  if (act === 't-crown') { siege.relics.crown[0] += 3; saveSiege(); }
+  if (act === 't-week') { if (!siege.league.score) toast('Play a run first, then end the week'); else { siege.league.week--; checkWeek(); } }
+  drawPage(); weekResult();
+}
+function weekResult() {
+  if (!weekNews || !$('pop').hidden) return;
+  const w = weekNews, up = w.to > w.from, down = w.to < w.from; weekNews = null;
+  popup(up ? 'You moved up!' : down ? 'You moved down' : 'League week over', `<div class="ranks">${badge(w.from, 64)}${w.to !== w.from ? `<svg viewBox="0 0 24 24" width="26"><path d="M7 3L18 12L7 21z" fill="#8a5a2b"/></svg>${badge(w.to, 84)}` : ''}</div>
+    <p>You finished <b>${ordinal(w.place)}</b> in ${LEAGUES[w.from].name}.${w.to !== w.from ? ` You're now in <b>${LEAGUES[w.to].name}</b>.` : ''}</p>
+    <div class="found">${w.prize ? `<div class="relic" ${chip(w.prize[1])}><div class="gem">${relicSvg('crown', w.prize[1])}</div><b>${w.prize[0] > 1 ? w.prize[0] + ' Crowns' : 'Crown'}</b><small>${RARITY[w.prize[1]].name}</small></div>` : ''}<div class="relic"><div class="gem">${iconSvg('gems')}</div><b>${w.gems}</b><small>Gems</small></div></div>`, [['Collect']]);
+  sfx(up ? 'level' : 'prize');
+}
+
+// ---------- Siege powers ----------
+// After every boss the player picks 1 of 3. Powers last until the run ends.
+const POWERS = {                      // max: how many times it can be picked, text: what one more pick does
+  heavy: { name: 'Heavy arrows', color: '#e8332a', max: 5, text: () => '+20% damage', icon: '<path d="M3 21L15 9M11 5L20 4L19 13zM3 16V21H8"/>' },
+  quick: { name: 'Quick hands', color: '#f08a1c', max: 4, text: () => '+15% attack speed', icon: '<path d="M13 2L5 13H11L10 22L19 10H13z"/>' },
+  bounce: { name: 'Bouncing arrows', color: '#8b48d8', max: 3, text: l => l ? 'Arrows bounce one more time' : 'Arrows bounce to another mob for half damage', icon: '<path d="M2 7L9 18L15 7L21 15M21 9V15H15"/>' },
+  blast: { name: 'Blast arrows', color: '#d9541e', max: 3, text: l => `${(l + 1) * 12}% of hits explode and hurt mobs nearby`, icon: '<path d="M12 1L14.500 7L20 4L17.500 10L23 13L17 14.500L18 21L12 17L6 21L7 14.500L1 13L6.500 10L4 4L9.500 7z"/>' },
+  chill: { name: 'Ice arrows', color: '#2f9fd6', max: 2, text: l => `Hits slow mobs by ${(l + 1) * 20}%`, icon: '<path d="M12 2V22M3.500 7L20.500 17M20.500 7L3.500 17M9 4L12 7L15 4M9 20L12 17L15 20"/>' },
+  stone: { name: 'Stone skin', color: '#35a847', max: 5, text: () => '+25% health', icon: '<path d="M12 2L20 5V12C20 17 16 20 12 22C8 20 4 17 4 12V5zM12 8V16M8 12H16"/>' },
+  guard: { name: 'Magic shield', color: '#3566e0', max: 3, text: l => `Blocks one hit every ${[10, 7, 5][l]} seconds`, icon: '<path d="M12 2L20 5V12C20 17 16 20 12 22C8 20 4 17 4 12V5z"/>' },
+  hunter: { name: 'Boss hunter', color: '#a3243b', max: 2, text: () => '+50% damage to bosses', icon: '<path d="M3 18V7L8 12L12 5L16 12L21 7V18zM3 21H21"/>' },
+  gold: { name: 'Gold rush', color: '#d99a0b', max: 3, text: () => 'Mobs pay 30% more coins', icon: '<circle cx="12" cy="12" r="9"/><path d="M12 7V17M9 10H15M9 14H15"/>' },
+  lure: { name: 'Sticky ground', color: '#b8860b', max: 1, text: () => 'Dustlings run 40% slower', icon: '<path d="M12 2L14.500 9.500L22 12L14.500 14.500L12 22L9.500 14.500L2 12L9.500 9.500z"/>' },
+  stand: { name: 'Last stand', color: '#6b4426', max: 1, text: () => 'Saves your tower once, with 30% health', icon: '<path d="M6 22V3M6 4H19L16 8.500L19 13H6"/>' },
+  heal: { name: 'Repair', color: '#24a07a', max: Infinity, text: () => 'Heal half of your health now', icon: '<path d="M9 3H15V9H21V15H15V21H9V15H3V9H9z"/>' }
+};
+const power = id => S.powers?.[id] || 0;
+const powerSvg = id => `<svg viewBox="0 0 24 24" style="background:${POWERS[id].color}" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round">${POWERS[id].icon}</g></svg>`;
+function rollPowers(not = []) {
+  const can = Object.keys(POWERS).filter(id => power(id) < POWERS[id].max && (id !== 'heal' || S.hp < stat('health') * .7));
+  const fresh = can.filter(id => !not.includes(id));       // new choices are always different ones
+  return (fresh.length >= 3 ? fresh : can).sort(() => Math.random() - .5).slice(0, 3);
+}
+function takePower(id) {
+  const before = stat('health');
+  S.picks--; S.offer = null; S.rerolled = false; S.pickIn = .25;
+  if (id === 'heal') S.hp = Math.min(before, S.hp + before / 2);
+  else S.powers[id] = power(id) + 1;
+  S.hp += stat('health') - before;    // more health also fills up right away
+  // Save the pick at once. A boss that would be fought again after closing the game gives its pick again, so that one waits for the next wave.
+  if (siege.run?.picks > 0) { siege.run.picks--; siege.run.powers = { ...S.powers }; siege.run.hp = S.hp; saveSiege(); }
+  sfx('level'); banner = { text: POWERS[id].name + '!', life: 1.5 };
+  sendStat('design', 'siege:power:' + id);
+  showHeld();
+}
+function openPick() {
+  S.offer ??= rollPowers();
+  const born = performance.now();
+  popup('Pick a power', `${S.picks > 1 ? `<p>${S.picks} picks left</p>` : '<p>It lasts until this run ends.</p>'}<div class="picks">${S.offer.map(id => {
+    const p = POWERS[id], l = power(id);
+    return `<button data-power="${id}">${powerSvg(id)}<span><b>${p.name}</b>${p.text(l)}</span>${p.max > 1 && p.max < 9 ? `<i>${l} / ${p.max}</i>` : ''}</button>`;
+  }).join('')}</div>`, S.rerolled ? [] : [['3 new choices', () => watchAd(() => { S.offer = rollPowers(S.offer); S.rerolled = true; openPick(); }, 'siege_powers'), 'ad']]);
+  for (const b of $('pop-body').querySelectorAll('[data-power]')) b.onclick = () => {
+    if (performance.now() - born < 450) return;            // a tap meant for an upgrade doesn't pick by accident
+    $('pop').hidden = true; takePower(b.dataset.power);
+  };
+}
+const heldHtml = () => Object.keys(S.powers).map(id => `<span>${powerSvg(id)}${S.powers[id] > 1 ? `<b>${S.powers[id]}</b>` : ''}</span>`).join('');
+function showHeld() {
+  $('held').innerHTML = siegeRun ? heldHtml() : '';
+}
+// Magic shield: true when it takes the hit.
+function blocked() {
+  if (!power('guard') || S.guardIn > 0) return false;
+  S.guardIn = [10, 7, 5][power('guard') - 1]; S.guardPop = 1; sfx('clank');
+  floats.push({ x: 0, y: -46, text: 'Blocked', life: .9 });
+  return true;
+}
+// What an arrow does after it hits.
+function powerHit(s, e) {
+  if (power('chill')) e.chill = 1.5;
+  if (power('blast') && !s.jump && Math.random() < power('blast') * .12) {
+    S.booms.push({ x: e.x, y: e.y, life: 1 }); sfx('blast');
+    for (const o of enemies) if (o !== e && !o.hidden && o.hp > 0 && Math.hypot(o.x - e.x, o.y - e.y) < 62) hurtEnemy(o, s.dmg * .6);
+  }
+  if ((s.jump || 0) < power('bounce')) {
+    s.seen = [...(s.seen || []), e];
+    const o = enemies.filter(o => o.hp > 0 && !o.hidden && !s.seen.includes(o)).map(o => [Math.hypot(o.x - e.x, o.y - e.y), o]).filter(([d]) => d < 120).sort((a, b) => a[0] - b[0])[0]?.[1];
+    if (o) { const dmg = s.jump ? s.dmg : s.dmg / 2; shots.push({ x: e.x, y: e.y, a: 0, target: o, dmg, crit: false, jump: (s.jump || 0) + 1, seen: s.seen }); o.incoming += dmg; }
+  }
+}
+function lastStand() {
+  if (!power('stand') || S.stood) return false;
+  S.stood = true; S.hp = stat('health') * .3; wavePulse = 1; sfx('level');
+  for (const e of enemies) if (!e.dust) e.push = e.boss ? 60 : 300;
+  banner = { text: 'Last stand!', life: 1.8 };
+  return true;
+}
+function powerTick(dt) {
+  if (S.guardIn > 0) S.guardIn -= dt;
+  S.guardPop = Math.max(0, S.guardPop - dt * 2.5);
+  for (const b of S.booms) b.life -= dt * 3;
+  S.booms = S.booms.filter(b => b.life > 0);
+  for (const e of enemies) if (e.chill > 0) e.chill -= dt;
+  if (S.picks > 0 && (S.pickIn -= dt) <= 0) openPick();
+}
+const chillOf = e => siegeRun && e.chill > 0 ? 1 - power('chill') * .2 * (e.boss ? .5 : 1) : 1;
+function drawPowers() {
+  if (!siegeRun) return;
+  for (const b of S.booms) { ctx.globalAlpha = b.life; disc(b.x, b.y, 62 * (1 - b.life * .6), 'rgba(255,150,40,.45)'); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4 * b.life; ctx.beginPath(); ctx.arc(b.x, b.y, 62 * (1 - b.life * .6), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  if (power('guard') && (S.guardIn <= 0 || S.guardPop > 0)) {
+    const r = towerSize() + 9 + S.guardPop * 14, a = S.guardIn <= 0 ? .75 + .2 * Math.sin(S.time * 4) : S.guardPop;
+    ctx.fillStyle = `rgba(90,150,255,${a * .16})`; ctx.strokeStyle = `rgba(150,200,255,${a})`; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
+  }
+}
+
+// ---------- Season pass ----------
+// A new season starts every month. Playing earns points, and points open rewards.
+const TIERS = 30, TIER_POINTS = 120;
+const seasonId = () => { const d = new Date(); return d.getFullYear() * 12 + d.getMonth(); };
+function season() {
+  if (daily.season?.id !== seasonId()) daily.season = { id: seasonId(), points: 0, free: 0, paid: 0 };
+  return daily.season;
+}
+function addPoints(n) { season().points += n; saveDaily(); }
+const seasonTier = () => Math.min(TIERS, Math.floor(season().points / TIER_POINTS));
+const ORDER = ['rubies', 'sapphires', 'emeralds'];
+const freeTier = t => t % 5 ? { [ORDER[t % 3]]: scaled(8) } : { gems: 3 };
+const paidTier = t => t % 5 ? { [ORDER[(t + 1) % 3]]: scaled(20), gems: 1 } : { gems: 12 };
+const hasSeason = () => owned.season === seasonId();
+const seasonReady = () => seasonTier() - season().free + (hasSeason() ? seasonTier() - season().paid : 0);
+function claimSeason() {
+  const s = season(), sum = {}, add = p => { for (const k in p) sum[k] = (sum[k] || 0) + p[k]; };
+  while (s.free < seasonTier()) add(freeTier(++s.free));
+  if (hasSeason()) while (s.paid < seasonTier()) { add(paidTier(++s.paid)); if (s.paid === TIERS) unlockSkin('champion'); }
+  saveDaily(); give(sum);
+}
+function seasonHtml() {
+  const s = season(), at = seasonTier(), d = new Date(), left = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate() - d.getDate(), ready = seasonReady();
+  const cell = (p, got, open, extra) => `<div class="${got ? 'past' : open ? 'now' : ''}">${extra ?? prizeHtml(p)}</div>`;
+  return `<h2>Season<small>${left ? left + ' days left' : 'Last day'}</small></h2>
+    <div class="season"><div class="tier"><small></small><div class="tag">Free</div><div class="tag paid">Pass</div></div><div class="tiers" id="tiers">${Array.from({ length: TIERS }, (_, i) => { const t = i + 1; return `<div class="tier"><small>${t}</small>${cell(freeTier(t), t <= s.free, t <= at)}${cell(paidTier(t), t <= s.paid, t <= at && hasSeason(), t === TIERS ? '<b>Champion skin</b>' : undefined)}</div>`; }).join('')}</div></div>
+    <i class="meter tall"><i style="width:${at >= TIERS ? 100 : s.points % TIER_POINTS / TIER_POINTS * 100}%"></i><em>${at >= TIERS ? 'Season complete' : `Next reward: ${s.points % TIER_POINTS} / ${TIER_POINTS} points`}</em></i>
+    <div class="pair two"><button class="wide" data-do="season" ${ready ? '' : 'disabled'}>Claim rewards</button>${hasSeason() ? '' : '<button class="wide gold" data-do="real" data-id="season">Get pass $4.99</button>'}</div>`;
+}
+
+// ---------- Shop ----------
+function unlockSkin(id) { if (!owned.skins.includes(id)) owned.skins.push(id); owned.skin = id; saveOwned(); }
+// Real payments arrive with Google Play. Until then this only counts interest,
+// unless test mode is on (tap the word Shop five times), which gives the item for free.
+function buyReal(id) {
+  sendStat('design', 'shop_tap:' + id);
+  if (!owned.test) { toast('Purchases open on Google Play'); return; }
+  if (id === 'starter' && !owned.starter) { owned.starter = true; give(STARTER); }
+  if (id === 'adfree') owned.adfree = true;
+  if (id === 'season') owned.season = seasonId();
+  if (SKINS[id]) unlockSkin(id);
+  if (PACKS[id]) give({ gems: PACKS[id].gems }); else toast('Test purchase: unlocked for free');
+  saveOwned(); drawPage();
+}
+let shopTaps = 0;
+function drawSkins() {                // little pictures of the tower in each skin
+  const real = [canvas, tower.angle, tower.cooldown, tower.recoil, tower.hurt];
+  tower.angle = -Math.PI / 4; tower.cooldown = tower.recoil = tower.hurt = 0;
+  for (const c of document.querySelectorAll('#shop canvas')) { const main = ctx; ctx = c.getContext('2d'); ctx.setTransform(1.5, 0, 0, 1.5, 84, 84); drawTower(+c.dataset.level, c.dataset.skin); ctx = main; }
+  [, tower.angle, tower.cooldown, tower.recoil, tower.hurt] = real;
+}
+const FREE_ADS = 3, FREE_GEMS = 3;
+const TRADES = [{ gems: 20, gives: 60 }, { gems: 100, gives: 350 }];
+const PACKS = [{ gems: 80, price: '$0.99' }, { gems: 450, price: '$4.99' }, { gems: 1000, price: '$9.99' }, { gems: 2200, price: '$19.99' }];
+const NAMES = { rubies: 'Rubies', emeralds: 'Emeralds', sapphires: 'Sapphires', gems: 'Gems' };
+const money = () => `<div class="loot money">${SAVED.map(k => `<span>${iconSvg(k)}${fmt(wallet[k])}</span>`).join('')}</div>`;
+const prizeHtml = p => Object.entries(p).map(([k, n]) => `<span class="prize">${iconSvg(k)}${fmt(n)}</span>`).join('');
+
+function drawShop() {
+  newDay();
+  const left = FREE_ADS - daily.ads;
+  const skin = (id, k) => { const has = !id || owned.skins.includes(id), on = owned.skin === id; return `<button data-do="${has ? 'wear' : 'real'}" data-id="${id}" ${k.season && !has ? 'disabled' : ''}><b>${k.name}</b><span class="looks">${[...new Set([S.tl, 10])].map(l => `<span><canvas width="168" height="168" data-skin="${id}" data-level="${l}"></canvas><small>Level ${l}</small></span>`).join('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3L18 12L7 21z" fill="currentColor"/></svg>')}</span><span class="price">${on ? 'Wearing' : has ? 'Wear' : k.season ? 'Season prize' : k.price}</span></button>`; };
+  $('shop').innerHTML = `<header><h1 id="shop-title">Shop</h1>${money()}</header>
+    ${owned.test ? '<p class="note">Test mode is on: purchases are free. Tap Shop 5 times to turn it off.</p>' : ''}
+    ${owned.starter ? '' : `<div class="deal"><div>${CHEST}</div><p><b>Starter pack</b>${prizeHtml(STARTER)}</p><button data-do="real" data-id="starter">$1.99</button></div>`}
+    <h2>Free gems</h2>
+    <div class="row">${iconSvg('gems')}<p><b>${FREE_GEMS} gems</b>${left ? `${owned.adfree ? 'No ad needed' : 'Watch an ad'}. ${left} left today.` : `Back in ${timeLeft(0)}.`}</p><button data-do="free" ${left ? '' : 'disabled'}>${owned.adfree ? 'Claim' : 'Watch ad'}</button></div>
+    <h2>Passes</h2>
+    <div class="row"><svg viewBox="0 0 24 24" class="tint"><use href="#i-ad"/></svg><p><b>Ad-free pass</b>Get every ad reward without the ad, plus 2x speed forever.</p><button data-do="real" data-id="adfree" ${owned.adfree ? 'disabled' : ''}>${owned.adfree ? 'Yours' : '$6.99'}</button></div>
+    <div class="row"><svg viewBox="0 0 24 24" class="tint"><use href="#i-special"/></svg><p><b>Season pass</b>30 extra rewards this month and the Champion skin. See Daily.</p><button data-do="real" data-id="season" ${hasSeason() ? 'disabled' : ''}>${hasSeason() ? 'Yours' : '$4.99'}</button></div>
+    <h2>Tower skins</h2>
+    <div class="skins">${skin('', { name: 'Classic' })}${Object.entries(SKINS).map(([id, k]) => skin(id, k)).join('')}</div>
+    <h2>Trade gems</h2>
+    <div class="trades">${TRADES.map((t, i) => ['rubies', 'sapphires', 'emeralds'].map(k =>
+      `<button data-do="trade" data-i="${i}" data-k="${k}" style="--c:${LOOT[k].fill}" ${wallet.gems < t.gems ? 'disabled' : ''}>${iconSvg(k)}<b>${t.gives}</b><small>${NAMES[k]}</small><span class="price">${iconSvg('gems')}${t.gems}</span></button>`).join('')).join('')}</div>
+    <h2>Get gems</h2>
+    <div class="packs">${PACKS.map((p, i) => `<button data-do="real" data-id="${i}">${iconSvg('gems')}<b>${fmt(p.gems)}</b><span class="price">${p.price}</span></button>`).join('')}</div>
+    <p class="note">Test version: purchases open when the game is on Google Play.</p>`;
+  drawSkins();
+}
+
+const CHEST = '<svg viewBox="0 0 48 40" aria-hidden="true"><path d="M4 17C4 7 10 2 18 2H30C38 2 44 7 44 17V36H4z" fill="#8a4f22" stroke="#2b1a10" stroke-width="3" stroke-linejoin="round"/><path d="M4 18H44" stroke="#2b1a10" stroke-width="3"/><path d="M12 3.500V36M36 3.500V36" stroke="#ffc62e" stroke-width="4.500"/><rect x="19" y="13" width="10" height="12" rx="2" fill="#ffc62e" stroke="#2b1a10" stroke-width="2.500"/><path d="M24 17V21" stroke="#2b1a10" stroke-width="2.500" stroke-linecap="round"/></svg>';
+function drawDaily() {
+  newDay();
+  const ev = eventNow(), ec = Math.min(ev.goal, daily.event.count), at = daily.logins % 7, ready = loginReady(), ms = missionsToday();
+  const line = (icon, title, sub, have, goal, claimed, act) => `<div class="row">${icon}<p><b>${title}</b>${sub}<i class="meter"><i style="width:${have / goal * 100}%"></i><em>${have} / ${goal}</em></i></p><button ${act} ${have >= goal && !claimed ? '' : 'disabled'}>${claimed ? 'Done' : 'Claim'}</button></div>`;
+  const all = ms.filter(m => daily.claimed.includes(m.id)).length;
+  $('daily').innerHTML = `<header><h1>Daily</h1>${money()}</header>
+    <div class="event" style="--c:${LOOT[ev.color ?? ev.icon].fill}"><h2>${ev.name}<small>Ends in ${eventLeft()}</small></h2><p>${ev.text}</p>
+      ${line(iconSvg('gems'), ev.ask, `${EVENT_GEMS} gems`, ec, ev.goal, daily.event.claimed, 'data-do="event"')}</div>
+    ${seasonHtml()}
+    <h2>Daily reward</h2>
+    <div class="days">${LOGINS.map((_, i) => `<div class="${i < at ? 'past' : i === at && ready ? 'now' : ''}"><small>Day ${i + 1}</small>${i === 6 ? CHEST : prizeHtml(loginPrize(i))}${i < at ? '<b class="tick">Claimed</b>' : ''}</div>`).join('')}</div>
+    <button class="wide" data-do="login" ${ready ? '' : 'disabled'}>${ready ? `Claim day ${at + 1}` : `Next reward in ${timeLeft(0)}`}</button>
+    <h2>Missions<small>New in ${timeLeft(0)}</small></h2>
+    ${ms.map(m => line(iconSvg(m.pay), m.text, prizeHtml({ [m.pay]: scaled(20), gems: 2 }), Math.min(m.goal, daily.count[m.id] || 0), m.goal, daily.claimed.includes(m.id), `data-do="mission" data-id="${m.id}"`)).join('')}
+    ${line(CHEST, 'Finish all missions', prizeHtml({ gems: 5 }), all, ms.length, daily.claimed.includes('all'), 'data-do="all"')}`;
+}
+function dots() {                     // a dot on a tab means something is ready to collect
+  newDay();
+  const ms = missionsToday(), open = id => !daily.claimed.includes(id);
+  $('dot-shop').hidden = daily.ads >= FREE_ADS;
+  $('dot-daily').hidden = !(loginReady() || seasonReady() || (daily.event.count >= eventNow().goal && !daily.event.claimed)
+    || ms.some(m => open(m.id) && (daily.count[m.id] || 0) >= m.goal) || (open('all') && ms.every(m => !open(m.id))));
+  const open_ = siegeOpen();
+  $('siege-lock').setAttribute('href', open_ ? '#i-siege' : '#i-lock'); $('siege-tab').classList.toggle('shut', !open_);
+  $('dot-siege').hidden = !(open_ && (siege.dust >= DUST_PER_RELIC || mergesReady() || !siege.seen));
+  const ev = eventNow();
+  $('event-pill').innerHTML = `${iconSvg(ev.color ?? ev.icon)}<span class="two-lines"><b>${ev.name}</b><small>${eventLeft()} left</small></span>`;
+}
+function drawPage() {
+  const at = $('tiers')?.scrollLeft;
+  if (screen_ === 'shop') drawShop();
+  if (screen_ === 'siege') drawSiege();
+  if (screen_ === 'daily') { drawDaily(); $('tiers').scrollLeft = at ?? Math.max(0, seasonTier() - 1) * 78; }
+  dots();
+  if (screen_ === 'siege') { weekResult(); if (!siege.seen && $('pop').hidden) { siege.seen = true; saveSiege(); howSiege(); } }
+}
+function pageAction(b) {
+  newDay();
+  const act = b.dataset.do, id = b.dataset.id;
+  if (screen_ === 'siege') return siegeAction(act);
+  if (act === 'free' && daily.ads < FREE_ADS) return watchAd(() => { newDay(); daily.ads++; saveDaily(); give({ gems: FREE_GEMS }); drawPage(); }, 'free_gems');
+  if (act === 'trade') { const t = TRADES[b.dataset.i]; if (wallet.gems >= t.gems) { wallet.gems -= t.gems; give({ [b.dataset.k]: t.gives }); } }
+  if (act === 'real') return buyReal(id);
+  if (act === 'wear') { owned.skin = id; saveOwned(); }
+  if (act === 'season' && seasonReady()) claimSeason();
+  if (act === 'login' && loginReady()) { const prize = loginPrize(daily.logins % 7); daily.logins++; daily.lastLogin = dayNumber(); addPoints(20); give(prize); }
+  if (act === 'event' && !daily.event.claimed && daily.event.count >= eventNow().goal) { daily.event.claimed = true; addPoints(60); give({ gems: EVENT_GEMS }); }
+  if (act === 'mission' && !daily.claimed.includes(id)) { const m = MISSIONS.find(m => m.id === id); if ((daily.count[id] || 0) >= m.goal) { daily.claimed.push(id); addPoints(40); give({ [m.pay]: scaled(20), gems: 2 }); } }
+  if (act === 'all' && !daily.claimed.includes('all') && missionsToday().every(m => daily.claimed.includes(m.id))) { daily.claimed.push('all'); saveDaily(); give({ gems: 5 }); }
+  drawPage();
+}
+
+// After a battle: one second chance, and one chance to double the loot
+function secondChance() {
+  S.over = false; S.revived = true; S.hp = stat('health') / 2; tower.hurt = 0; wavePulse = 1;
+  for (const e of enemies) e.push = e.boss ? 200 : 420;
+  $('over').hidden = true;
+}
+function doubleLoot() {
+  S.doubled = true;
+  for (const k of SAVED) if (k !== 'gems') { wallet[k] += S.found[k]; S.found[k] *= 2; }
+  saveWallet(); fillRow('haul', S.found); offers();
+}
+function offers() {
+  $('revive').hidden = S.won || S.revived || S.doubled;
+  $('double').hidden = siegeRun || S.doubled || !(S.found.rubies + S.found.emeralds + S.found.sapphires);
+}
+
+// ---------- Play stats ----------
+// To record stats from test players, put the two GameAnalytics keys here. Empty means nothing is sent.
+const ANALYTICS = { gameKey: '', secretKey: '', build: 'test 1' };
+function store(k, v) { try { if (v === undefined) return JSON.parse(localStorage.getItem(k)); localStorage.setItem(k, JSON.stringify(v)); } catch { return null; } }
+const PLAY = 'tower-play';
+const play = { days: [], battles: 0, wins: 0, losses: {}, seconds: 0, ads: 0, share: true, ...store(PLAY) };
+if (!play.days.includes(dayNumber())) { play.days.push(dayNumber()); store(PLAY, play); }
+let ga = null, waiting = [];
+function sendStat(...event) {         // ('design', 'ad:double') or ('level', 'Start', 7)
+  if (!ANALYTICS.gameKey || !play.share) return;
+  if (!ga) { waiting.push(event); return; }
+  try {
+    if (event[0] === 'level') ga.GameAnalytics.addProgressionEvent(ga.EGAProgressionStatus[event[1]], 'levels', 'level_' + String(event[2]).padStart(3, '0'));
+    else ga.GameAnalytics.addDesignEvent(event[1]);
+  } catch {}
+}
+if (ANALYTICS.gameKey) {
+  const lib = document.createElement('script');
+  lib.src = 'https://cdn.jsdelivr.net/npm/gameanalytics@4.4.7/dist/GameAnalytics.min.js';
+  lib.onload = () => {
+    if (!play.share) return;
+    window.gameanalytics.GameAnalytics.configureBuild(ANALYTICS.build);
+    window.gameanalytics.GameAnalytics.initialize(ANALYTICS.gameKey, ANALYTICS.secretKey);
+    ga = window.gameanalytics;
+    waiting.splice(0).forEach(e => sendStat(...e));
+  };
+  document.head.append(lib);
+}
+function logBattle(result) {          // 'Complete', 'Fail' or 'Quit'
+  if (siegeRun) { play.seconds += S.time - (S.logged || 0); S.logged = S.time; store(PLAY, play); sendStat('design', 'siege:wave_' + S.wave); return; }
+  play.seconds += S.time - (S.logged || 0); S.logged = S.time;
+  if (result === 'Complete') play.wins++;
+  if (result === 'Fail') play.losses[S.level] = (play.losses[S.level] || 0) + 1;
+  store(PLAY, play);
+  if (result === 'Quit') sendStat('design', 'quit:level_' + String(S.level).padStart(3, '0') + ':wave_' + S.wave);
+  else sendStat('level', result, S.level);
+}
+
+// ---------- Help and feedback ----------
+const EMAIL = 'voidriftsurvivor@gmail.com';
+let rating = 0;
+function report() {
+  const hard = Object.entries(play.losses).sort((a, b) => b[1] - a[1])[0];
+  return ['Tower Turmoil feedback', 'Rating: ' + (rating ? rating + ' out of 5' : 'none'), $('fb-text').value.trim() || '(no comment)', '',
+    'Levels beaten: ' + cleared, 'Battles: ' + play.battles + ', won ' + play.wins, 'Most losses: ' + (hard ? 'level ' + hard[0] + ' (' + hard[1] + ')' : 'none'),
+    'Time in battle: ' + Math.round(play.seconds / 60) + ' minutes', 'Days played: ' + play.days.length, 'Tower level: ' + S.tl, 'Test ads watched: ' + play.ads,
+    'Tutorial: ' + (lesson >= DONE ? 'finished or skipped' : 'at step ' + (lesson + 1)), 'Screen: ' + innerWidth + ' x ' + innerHeight].join('\n');
+}
+function rate(n) {
+  rating = n;
+  [...$('fb-stars').children].forEach((b, i) => { b.classList.toggle('on', i < n); b.setAttribute('aria-pressed', i + 1 === n); });
+}
+function openHelp() {
+  $('fb-text').value = store('tower-draft') || '';
+  $('fb-share').hidden = !ANALYTICS.gameKey; $('fb-toggle').checked = play.share;
+  $('help').hidden = false;
+}
+
+// ---------- Tutorial ----------
+// Each lesson waits for its moment, points at something, then moves on.
+const DONE = 99;
+let lesson = store('tower-tutorial') ?? (cleared || permTotal() ? DONE : 0), tip = null;
+const canBuy = () => KEYS.find(k => perm[k] < PERM_MAX && wallet[permLoot(k)] >= permCost(k));
+// The upgrade tabs and cards, highlighted together
+const upgradeArea = { getBoundingClientRect() { const a = $('tabs').getBoundingClientRect(), b = $('cards').getBoundingClientRect(); return { left: a.left, top: a.top, width: a.width, height: b.bottom - a.top }; } };
+// One upgrade screen: tap its tab (Attack is already open), then read what each upgrade does.
+// Defense is taught in level 2 and Special in level 3, or a bit later for players stuck on level 1.
+function tour(name, title, from, list, end) {
+  const inBattle = () => screen_ === 'battle' && S.time > .6 && (S.level >= from || play.battles >= from * 2);
+  const read = { when: inBattle, before: () => openTab(name), at: () => upgradeArea, html: `<b>${title}</b><ul>${list.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul>${end ?? ''}` };
+  return name === 'attack' ? [read] : [{ when: inBattle, at: () => document.querySelector(`#tabs [data-cat=${name}]`), tap: true, text: `Now tap ${title}.` }, read];
+}
+const LESSONS = [
+  { when: () => screen_ === 'home', at: () => $('start'), tap: true, text: 'Slimes are coming! Tap Start battle.' },
+  { when: () => screen_ === 'battle' && S.time > .5, at: 'ring', text: 'This is your tower. It shoots any slime that enters the ring.' },
+  { when: () => screen_ === 'battle' && S.coins >= costOf('damage'), before: () => openTab('attack'), at: () => document.querySelector('[data-key=damage]'), tap: true, text: 'Yellow slimes drop coins. Tap Damage to make your tower hit harder.' },
+  ...tour('attack', 'Attack', 1, [['Damage', 'each shot hits harder'], ['Attack speed', 'shoots faster'], ['Critical hit', 'chance of triple damage'], ['Range', 'makes the ring bigger']]),
+  { when: () => screen_ === 'battle' && S.wave >= 2, at: () => $('clock'), text: 'Beat 10 waves, then the boss, to win the level.' },
+  { id: 'armory', when: () => screen_ === 'home' && canBuy(), at: () => document.querySelector('[data-go=perm]'), tap: true, text: 'You brought back treasure! Tap Armory to spend it.' },
+  { when: () => screen_ === 'perm', before: () => { const k = canBuy(); if (k) openTab(UPGRADES[k].cat); }, at: () => $('tl'), text: 'Upgrades here are permanent. Buy enough and your whole tower levels up!' },
+  ...tour('defense', 'Defense', 2, [['Max health', 'your tower can take more'], ['Repair', 'heals over time'], ['Armor', 'slimes hurt you less'], ['Thorns', 'hurts slimes that hit you']]),
+  ...tour('special', 'Special', 3, [['Coin bonus', 'chance of extra coins'], ['Multishot', 'chance to fire extra bolts'], ['Frost ring', 'slows slimes in the ring'], ['Shockwave', 'pushes slimes back']], 'Keep spending your coins as you fight!')
+];
+function setLesson(n) {
+  lesson = n; tip = null; $('tip').hidden = true;
+  store('tower-tutorial', n);
+}
+function finishLesson() { sendStat('design', 'tutorial:step_' + (lesson + 1)); setLesson(lesson + 1 >= LESSONS.length ? DONE : lesson + 1); }
+function teach() {                    // runs every frame until the tutorial is done
+  if (lesson >= DONE || !$('pop').hidden) return;
+  if (!tip) {
+    // Players who lose early still learn about the Armory.
+    const armory = LESSONS.findIndex(l => l.id === 'armory');
+    if (lesson > 1 && lesson < armory && screen_ === 'home' && canBuy()) lesson = armory;
+    const l = LESSONS[lesson];
+    if (S.over && screen_ === 'battle' || paused || !$('help').hidden || !$('ad').hidden || !l.when()) return;
+    l.before?.();
+    tip = l;
+    if (l.html) $('tip-text').innerHTML = l.html; else $('tip-text').textContent = l.text; $('tip-ok').hidden = !!l.tap; $('tip').classList.toggle('tap', !!l.tap); $('tip').hidden = false;
+  }
+  let box;
+  if (tip.at === 'ring') {
+    const f = $('field').getBoundingClientRect(), px = f.height / H, q = (stat('range') + 6) * px;
+    box = { left: f.left + f.width / 2 - q, top: f.top + f.height / 2 - q, width: q * 2, height: q * 2 };
+  } else { const b = tip.at().getBoundingClientRect(); box = { left: b.left - 5, top: b.top - 5, width: b.width + 10, height: b.height + 10 }; }
+  const hole = $('tip-hole').style, below = box.top + box.height / 2 < innerHeight / 2;
+  hole.left = box.left + 'px'; hole.top = box.top + 'px'; hole.width = box.width + 'px'; hole.height = box.height + 'px';
+  hole.borderRadius = tip.at === 'ring' ? '50%' : '16px';
+  const card = $('tip-card').style, arrow = $('tip-arrow').style, gap = tip.tap ? 78 : 14;   // room for the arrow
+  arrow.left = box.left + box.width / 2 - 30 + 'px';
+  arrow.top = (below ? box.top + box.height + 10 : box.top - 70) + 'px';
+  arrow.rotate = below ? '180deg' : '0deg';
+  card.top = below ? Math.min(box.top + box.height + gap, innerHeight - $('tip-card').offsetHeight - 10) + 'px' : 'auto';
+  if (!below) card.top = Math.max(10, box.top - gap - $('tip-card').offsetHeight) + 'px';
+  card.left = box.left > innerWidth / 2 && box.height > 200 ? box.left / 2 + 'px' : '50%';   // beside the panel on wide screens
+  tip.box = box;
+}
+
+// ---------- Screens ----------
+let screen_ = 'home', paused = false;
+function show(name) {
+  screen_ = document.body.dataset.screen = name;
+  $('over').hidden = true;
+  setPaused(false);
+  for (const t of $('nav').querySelectorAll('[data-go]')) t.toggleAttribute('aria-current', t.dataset.go === name);
+  party = 0; pickLevel(chosen); drawPage();
+  for (const id of ['shop', 'daily', 'siege']) $(id).scrollTop = 0;
+  if (name === 'perm') openTab('attack');
+}
+function setPaused(on) { paused = on; $('paused').hidden = !on; }
+function goHome() { const back = siegeRun ? 'siege' : 'home'; siegeRun = false; if (S.won) chosen = newest(); restart(); show(back); }
+function pickLevel(n) {
+  chosen = Math.max(1, Math.min(newest(), n));
+  setText($('lv-name'), 'Level ' + chosen);
+  setText($('lv-world'), worldOf(chosen).name);
+  setText($('lv-boss'), (chosen <= cleared ? 'Beaten: ' : 'Boss: ') + bossOf(chosen).name);
+  $('lv-down').disabled = chosen <= 1; $('lv-up').disabled = chosen >= newest();
+}
+
+function showOver() {
+  $('haul').hidden = $('again').hidden = false; $('siege-haul').hidden = true; $('leave').textContent = 'Home';
+  const battle = S, last = S.level >= CFG.levels;
+  fillRow('haul', S.found); offers();
+  if (!S.counted) { S.counted = true; track('play'); }
+  if (!S.scored) { S.scored = true; addPoints(S.won ? 30 : 12); }
+  logBattle(S.won ? 'Complete' : 'Fail');
+  sfx(S.won ? 'win' : 'lose');
+  $('over-title').textContent = S.won ? `Level ${S.level} complete!` : 'Tower destroyed';
+  $('result').textContent = S.won ? (last ? 'You beat all 100 levels!' : `${bossOf(S.level).name} is beaten.${S.opened ? ` Level ${S.level + 1} is open.` : ''}`)
+    : boss ? `So close! ${bossOf(S.level).name} had ${Math.max(1, Math.ceil(boss.hp / boss.maxHp * 100))}% health left.`
+    : `You reached wave ${Math.max(1, S.wave)} of level ${S.level}.${S.wave >= 8 ? ' The boss was almost here!' : ''}`;
+  $('again').textContent = S.won ? (last ? 'Play again' : 'Next level') : 'Try again';
+  // After a win, leave a moment to see the boss burst.
+  setTimeout(() => { if (S === battle && screen_ === 'battle') { $('over').hidden = false; if (S.won) openChest(); } }, S.won ? 1300 : 0);
+}
+function beginBattle() { play.battles++; store(PLAY, play); sendStat('level', 'Start', S.level); }
+function restart() {
+  S.powers = {};
+  focus = null;
+  S = newBattle(); boss = null; waveBreak = .6; banner = { text: '', life: 0 }; tower.angle = -Math.PI / 2; ringGlow = 0;
+  enemies = []; shots = []; bits = []; floats = [];
+  spawnTimer = .2; waveTimer = stat('wave') || 15; wavePulse = 0;
+  tower.cooldown = tower.hurt = tower.recoil = 0;
+  $('over').hidden = true;
+  showHeld(); refresh();
+}
+$('tabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) openTab(b.dataset.cat); });
+$('cards').addEventListener('click', e => { const b = e.target.closest('button'); if (b && (screen_ === 'perm' ? buyPerm : buy)(b.dataset.key)) refresh(); });
+$('revive').addEventListener('click', () => { const b = S; watchAd(() => { if (S === b && S.over) secondChance(); }, 'second_chance'); });
+$('double').addEventListener('click', () => { const b = S; watchAd(() => { if (S === b && !S.doubled) doubleLoot(); }, 'double_loot'); });
+$('event-pill').addEventListener('click', () => show('daily'));
+$('shop').addEventListener('click', e => {
+  if (e.target.id !== 'shop-title' || ++shopTaps < 5) return;
+  shopTaps = 0; owned.test = !owned.test; saveOwned(); drawPage(); toast('Test mode ' + (owned.test ? 'on: purchases are free' : 'off'));
+});
+$('speed').addEventListener('click', pressSpeed);
+// In the Siege, tapping a Dustling makes the tower shoot it first.
+$('game').addEventListener('pointerdown', ev => {
+  if (!siegeRun || screen_ !== 'battle') return;
+  const b = $('game').getBoundingClientRect(), k = W / b.width, x = (ev.clientX - b.left - b.width / 2) * k, y = (ev.clientY - b.top - b.height / 2) * k;
+  const near = enemies.filter(e => e.dust && Math.hypot(e.x - x, e.y - y) < 48).sort((a, c) => Math.hypot(a.x - x, a.y - y) - Math.hypot(c.x - x, c.y - y))[0];
+  if (near) { focus = near; sfx('tap'); }
+});
+$('afk').addEventListener('click', openAfk);
+for (const b of document.querySelectorAll('.sound')) b.addEventListener('click', () => setSound(!soundOn));
+for (const b of document.querySelectorAll('.music')) b.addEventListener('click', () => setMusic(!musicOn));
+for (const id of ['shop', 'daily', 'siege']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) pageAction(b); });
+$('again').addEventListener('click', () => { if (siegeRun) return startSiege(); if (S.won) chosen = Math.min(CFG.levels, S.level + 1); restart(); openTab('attack'); beginBattle(); });
+$('lv-down').addEventListener('click', () => pickLevel(chosen - 1));
+$('lv-up').addEventListener('click', () => pickLevel(chosen + 1));
+$('start').addEventListener('click', () => { siegeRun = false; restart(); openTab('attack'); show('battle'); beginBattle(); });
+$('nav').addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (!t || t.dataset.go === screen_) return; if (t.dataset.go === 'siege' && !siegeOpen()) { toast(`Siege opens at level ${SIEGE.opens}`); return; } show(t.dataset.go); });
+$('pause').addEventListener('click', () => { if (!S.over) setPaused(true); });
+$('resume').addEventListener('click', () => setPaused(false));
+$('quit').addEventListener('click', () => { logBattle('Quit'); if (siegeRun) { siege.run = null; saveSiege(); } goHome(); });
+$('help-open').addEventListener('click', openHelp);
+$('help-close').addEventListener('click', () => { $('help').hidden = true; });
+$('fb-stars').addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate([...$('fb-stars').children].indexOf(b) + 1); });
+$('fb-text').addEventListener('input', () => store('tower-draft', $('fb-text').value));
+$('fb-toggle').addEventListener('change', () => { play.share = $('fb-toggle').checked; store(PLAY, play); });
+$('fb-copy').addEventListener('click', async () => {
+  if (rating) sendStat('design', 'rating:' + rating);
+  try { await navigator.clipboard.writeText(report()); toast('Copied! Now paste it in a message'); }
+  catch { $('fb-text').value = report(); $('fb-text').select(); toast('Press and hold the text to copy it'); }
+});
+$('fb-mail').addEventListener('click', () => { $('fb-mail').href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Tower Turmoil feedback') + '&body=' + encodeURIComponent(report()); });
+$('replay').addEventListener('click', () => { $('help').hidden = true; setLesson(0); show('home'); });
+$('tip-ok').addEventListener('click', e => { e.stopPropagation(); finishLesson(); });
+$('tip-skip').addEventListener('click', e => { e.stopPropagation(); sendStat('design', 'tutorial:skipped'); setLesson(DONE); });
+$('tip').addEventListener('click', e => {
+  const b = tip?.box;
+  const onTarget = tip && e.clientX >= b.left && e.clientX <= b.left + b.width && e.clientY >= b.top && e.clientY <= b.top + b.height;
+  if (!tip?.tap || !(onTarget || e.target.closest('#tip-arrow'))) return;
+  const target = tip.at(); finishLesson(); target.click();
+});
+$('leave').addEventListener('click', goHome);
+// Switching to another app pauses the battle.
+document.addEventListener('visibilitychange', () => { if (document.hidden && screen_ === 'battle' && !S.over) setPaused(true); });
+
+// ---------- Main loop ----------
+let last = 0;
+function frame(now) {
+  const dt = Math.min(.05, Math.max(.001, (now - last) / 1000));
+  last = now;
+  if (ground.world !== worldNow()) paintGround();
+  if (screen_ === 'home' || screen_ === 'perm') drawHome(dt);
+  else if (screen_ !== 'battle') {}
+  else {
+    if (!paused && !tip && $('ad').hidden && $('pop').hidden) {
+      if (fast && !canSpeed()) setFast(false);
+      for (let i = fast ? 2 : 1; i > 0; i--) if (!S.over) update(dt);
+      updateEffects(dt);
+    }
+    draw(); refresh();
+  }
+  if (screen_ === 'home') showAfk();
+  teach(); greet(); runMusic();
+  requestAnimationFrame(frame);
+}
+function start(saved) {
+  // If the game is updated while open, carry on the same battle.
+  siegeRun = !!saved?.siege && saved.screen === 'battle'; $('dust-count').firstChild.outerHTML = DUST_SVG;
+  checkWeek();
+  show(saved?.lv ? saved.screen ?? 'battle' : 'home');
+  if (saved?.lv) { S = { ...newBattle(), ...saved, found: { ...newBattle().found, ...saved.found, rubies: saved.found?.rubies ?? saved.found?.rupees ?? 0 }, lv: { ...newBattle().lv, ...saved.lv } }; chosen = S.level; if (S.over) showOver(); }
+  $('afk-chest').innerHTML = CHEST; showHeld();
+  openTab('attack'); setSound(soundOn); setMusic(musicOn); setFast(false);
+  new ResizeObserver(resize).observe($('field'));
+  resize();
+  requestAnimationFrame(t => { last = t; frame(t); });
+}
+window.claude?.hot?.snapshot?.(() => ({ ...S, screen: screen_ }));
+if (window.claude?.hot?.ready) window.claude.hot.ready(start); else start(window.claude?.hot?.data);
+</script>
+</body>
+</html>
