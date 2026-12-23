@@ -140,7 +140,7 @@ body:not([data-screen=battle]) :is(.hud,#pause,#boss,#speed,#held),body:not([dat
 .league ol{margin:0;padding:0;list-style:none}.league li{display:flex;align-items:center;gap:8px;min-height:33px;padding:3px 10px;margin-bottom:3px;border-radius:8px;background:#ecd9ae;font-size:16px}
 .league li b{width:24px}.league li span{flex:1;display:flex;align-items:center;gap:6px;color:#6b5a48}.league li em{font-style:normal}
 .league li i{padding:1px 6px;border-radius:5px;background:#8d949b;color:#fff;font-style:normal;font-size:11px}.bot{width:17px;height:17px;flex:none}
-.league .up{box-shadow:inset 5px 0 0 #35a847}.league .down{box-shadow:inset 5px 0 0 #e8332a}.league .you{background:#ffd34d}.league .you span{color:#33160c;font-size:18px}
+.league .up{box-shadow:inset 5px 0 0 #35a847}.league .down{box-shadow:inset 5px 0 0 #e8332a}.league .you{background:#ffd34d}.league .you span{color:#33160c;font-size:17px}
 .league .gap,.league .mark{display:block;min-height:0;padding:0;background:none;text-align:center;font-size:14px;line-height:1.2;color:#8a7a60}.league .mark{color:#24801f;border-bottom:2px dashed #35a847;padding-bottom:3px;margin-bottom:6px}
 .more{width:100%;min-height:44px;margin-top:3px;border-radius:9px;background:#d9c08a;color:#33211a;font-size:16px}.prizes-line{margin:8px 2px 0;font-size:15px}
 .forge{margin-bottom:9px}
@@ -156,6 +156,8 @@ body:not([data-screen=battle]) :is(.hud,#pause,#boss,#speed,#held),body:not([dat
 #siege .pair .wide{flex:1;width:auto;min-width:0;margin:0;padding:0 4px;font-size:16px}
 .doors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.doors button{position:relative;display:grid;justify-items:center;gap:1px;min-height:118px;padding:11px 6px;border-radius:14px;background:#fff1d0;color:#33211a;box-shadow:0 4px 0 #b59a68}.doors svg{width:50px;height:50px}.doors b{font-size:20px}.doors small{font-size:14px;color:#6b5a48}.doors .dot{position:absolute;right:9px;top:9px}
 .trio{display:flex}.trio svg{margin:0 -7px}.dot{width:13px;height:13px;border-radius:50%;background:#ffc62e;border:2px solid #33160c}
+.myname{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;margin-bottom:8px;padding:4px 12px;border-radius:10px;background:#33211a;color:#ffe27a;text-align:left}.myname small{font-size:13px;color:#e3c9a2}.myname b{flex:1;font-weight:400;font-size:18px;text-align:right}.myname svg{flex:none;width:18px;height:18px}
+.namer{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;margin:12px 0 4px}.namer button{min-height:52px;padding:0 13px;border-radius:11px;background:#33211a;color:#ffe27a;font-size:22px}#pop .shuffle{margin:10px 0;background:#ffc62e;color:#33160c;box-shadow:0 3px 0 #a86f12}
 .league li{cursor:pointer}.league .go{width:12px;height:12px;flex:none;color:#8a7a60}
 #siege header{flex-wrap:nowrap}.back{width:44px;height:44px;border-radius:11px;background:#3b2a45;color:#ffe27a}.back svg{width:24px;height:24px}#siege header .back+h1{flex:1}.to-merge{position:relative;min-height:44px;padding:0 14px;border-radius:11px;background:#c8321f;color:#fff}.to-merge .dot{position:absolute;right:-3px;top:-3px}
 .stage{position:relative;width:min(100%,370px);aspect-ratio:1/1.02;margin:6px auto 0;border-radius:16px;background:radial-gradient(circle at 50% 52%,#6b3a4e,#2a1a35 72%)}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -335,7 +337,7 @@ body[data-screen=perm] #panel{border-left:0}body[data-screen=perm] #cards{grid-t
 <label for="fb-text">What was fun, boring or confusing?</label>
 <textarea id="fb-text" rows="4" maxlength="1500"></textarea>
 <button class="big" id="fb-copy">Copy feedback</button>
-<a id="fb-mail" href="mailto:voidriftsurvivor@gmail.com">Or email voidriftsurvivor@gmail.com</a>
+<a id="fb-mail" href="mailto:gorefiendz.games@gmail.com">Or email gorefiendz.games@gmail.com</a>
 <p class="small">Your message also includes your play stats, like levels beaten and time played. The stats never include your name or phone number.</p>
 <label class="small" id="fb-share"><input type="checkbox" id="fb-toggle"> Send anonymous play stats while I play</label>
 <div class="pair"><button class="big plain sound"></button><button class="big plain music"></button></div>
@@ -1308,10 +1310,13 @@ try { soundOn = localStorage.getItem('tower-sound') !== 'off'; } catch {}
 const MUSIC = { home: { file: 'music/home.mp3', length: 33.88235 }, battle: { file: 'music/battle.mp3', length: 27.82609 } };
 let musicOn = true, playing = null;
 try { musicOn = localStorage.getItem('tower-music') !== 'off'; } catch {}
+// Music packed inside the page is unpacked here, because some apps block pages from fetching it.
+const musicBytes = async m => m.file.startsWith('data:') ? Uint8Array.from(atob(m.file.slice(m.file.indexOf(',') + 1)), c => c.charCodeAt(0)).buffer : (await fetch(m.file)).arrayBuffer();
+const musicLabel = () => { for (const b of document.querySelectorAll('.music')) b.textContent = 'Music: ' + (!musicOn ? 'off' : MUSIC.home.failed || MUSIC.battle.failed ? 'can\'t load' : 'on'); };
 async function loadMusic(m) {
   if (m.loading) return;
   m.loading = true;
-  try { m.sound = await audio.decodeAudioData(await (await fetch(m.file)).arrayBuffer()); } catch { setTimeout(() => { m.loading = false; }, 2e4); }
+  try { m.sound = await audio.decodeAudioData(await musicBytes(m)); m.failed = false; musicLabel(); } catch { m.failed = true; musicLabel(); setTimeout(() => { m.loading = false; }, 2e4); }
 }
 function runMusic() {                 // runs every frame: picks the track and fades between them
   if (!audio || audio.state !== 'running') return;
@@ -1335,7 +1340,7 @@ function runMusic() {                 // runs every frame: picks the track and f
 }
 function setMusic(on) {
   musicOn = on; try { localStorage.setItem('tower-music', on ? 'on' : 'off'); } catch {}
-  for (const b of document.querySelectorAll('.music')) b.textContent = 'Music: ' + (on ? 'on' : 'off');
+  musicLabel();
   if (on) wakeSound();
 }
 // Silence when the player leaves the game, and carry on when they return.
@@ -1787,7 +1792,7 @@ function siegeWaves(dt) {
 const siegeBoss = w => w % 50 === 0 ? LORD : BOSSES[(w / 10 - 1) % BOSSES.length];
 function reachWave(w) {               // scores count the moment a wave starts
   checkWeek(); noteRun(w);
-  if (w > siege.league.score) siege.league.score = w;
+  if (w > siege.league.score && !closing) { siege.league.score = w; dirty = true; }
   if (w > siege.best) siege.best = w;
   let gems = 0;
   while (siege.milestone + 10 <= siege.best) { siege.milestone += 10; gems += SIEGE.milestoneGems; }
@@ -1840,7 +1845,7 @@ function siegeUpkeep(dt) {            // ghosts, bombers, shamans and the Ember 
 }
 function siegeOver() {
   sfx('lose'); offers();
-  siege.run = null; saveSiege();
+  siege.run = null; saveSiege(); syncLeague();
   if (!S.scored) { S.scored = true; addPoints(12); }
   logBattle('Fail');
   $('over-title').textContent = 'The tower has fallen';
@@ -1852,6 +1857,127 @@ function siegeOver() {
   $('over').hidden = false;
 }
 
+// ---------- Player name ----------
+// Names are picked, never typed: a first word, a second word and a number. That keeps out rude words and real names.
+const NAME_A = 'Ancient Angry Arctic Ashen Bold Bouncy Brave Bronze Bubbly Burning Clever Cosmic Crafty Creaky Creepy Crimson Crusty Crystal Cursed Daring Dizzy Dreadful Dusty Eerie Electric Emerald Epic Fancy Fearless Feral Fierce Fiery Foggy Frosty Frozen Funky Furious Fuzzy Ghostly Giant Gloomy Glowing Golden Goofy Grim Grumpy Haunted Hungry Icy Iron Jolly Jumpy Lava Lazy Lucky Lunar Mad Magic Mighty Mossy Muddy Mystic Nimble Noble Odd Plucky Proud Quick Quiet Rapid Rogue Royal Rusty Savage Shadow Shiny Silent Silver Sleepy Slimy Sneaky Solar Spiky Spooky Stealthy Stone Stormy Sturdy Sunny Swift Thunder Tiny Toxic Turbo Twisted Vicious Wacky Wicked Wild Zany'.split(' ');
+const NAME_B = 'Archer Badger Banshee Basilisk Bat Bear Beetle Boulder Brawler Cactus Castle Catapult Champion Comet Crab Cyclops Defender Dragon Drake Eagle Falcon Fang Fiend Fox Gargoyle Ghost Ghoul Giant Gnome Goblin Golem Gremlin Griffin Guard Hammer Hawk Hero Hornet Hydra Imp Jackal Keeper King Knight Kraken Lizard Lynx Mammoth Mantis Meteor Mimic Minotaur Monster Moose Mummy Ninja Nomad Ogre Otter Owl Panther Phantom Phoenix Pickle Pirate Potato Queen Ranger Raptor Raven Reaper Rhino Rocket Scarab Scorpion Sentry Serpent Shark Skeleton Slime Spark Spider Squid Tiger Titan Toad Tornado Tower Troll Turtle Vampire Viking Viper Volcano Vulture Warden Warrior Wizard Wolf Yeti'.split(' ');
+const otherThan = (list, now) => { let v; do v = list[Math.floor(Math.random() * list.length)]; while (v === now); return v; };
+const NAME_N = Array.from({ length: 99 }, (_, i) => i + 1).filter(n => n !== 69 && n !== 88);
+const NAME_KEY = 'tower-name';
+const goodName = n => n && NAME_A.includes(n.a) && NAME_B.includes(n.b) && NAME_N.includes(n.n);
+const randomName = (now = {}) => { const a = otherThan(NAME_A, now.a); return { a, b: otherThan([...NAME_B].filter(w => w !== a), now.b), n: otherThan(NAME_N, now.n) }; };
+let me_ = store(NAME_KEY), draft = null;
+if (!goodName(me_)) { me_ = { ...randomName(), day: 0 }; store(NAME_KEY, me_); }   // everyone starts with a random name
+const nameText = (n = me_) => `${n.a} ${n.b} ${n.n}`;
+const freeRename = () => me_.day !== dayNumber(), canRename = () => freeRename() || me_.extra;   // one free change a day, more for an ad
+const PENCIL = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21L4 15L16 3L21 8L9 20z" fill="currentColor"/></svg>';
+function drawName() {
+  $('pop-body').innerHTML = `<div class="namer"><button data-name="a" aria-label="Change first word, now ${draft.a}">${draft.a}</button><button data-name="b" aria-label="Change second word, now ${draft.b}">${draft.b}</button><button data-name="n" aria-label="Change number, now ${draft.n}">${draft.n}</button></div><p>Tap a word or the number to change just that part.</p><button class="wide shuffle" data-name="all">Shuffle</button><p class="small">This is your name in the league. You get one free change a day, and more for watching an ad.</p>`;
+}
+function openName() {
+  if (!canRename()) return popup('Your name', `<p><b>${nameText()}</b></p><p>You used today's free change. ${owned.adfree ? 'You can change it again with your ad-free pass.' : 'Watch an ad to change it again now'}${owned.adfree ? '' : `, or wait ${timeLeft(0)} for a free one.`}</p>`, [[owned.adfree ? 'Change name' : 'Watch ad', () => watchAd(() => { me_.extra = 1; store(NAME_KEY, me_); openName(); }, 'rename'), 'ad'], ['Not now']]);
+  draft = { a: me_.a, b: me_.b, n: me_.n };
+  popup('Pick your name', '', [['Use this name', () => {
+    if (nameText(draft) === nameText()) return;
+    me_ = { ...draft, day: dayNumber(), extra: freeRename() ? me_.extra : 0 }; store(NAME_KEY, me_); dirty = true; sfx('level'); drawPage(); toast('Name changed');
+  }], ['Cancel']]);
+  drawName();
+}
+$('pop-body').addEventListener('click', e => {
+  const part = e.target.closest('[data-name]')?.dataset.name;
+  if (!part) return;
+  if (part === 'all') draft = randomName(draft);
+  if (part === 'a') draft.a = otherThan(NAME_A.filter(w => w !== draft.b), draft.a);
+  if (part === 'b') draft.b = otherThan(NAME_B.filter(w => w !== draft.a), draft.b);
+  if (part === 'n') draft.n = otherThan(NAME_N, draft.n);
+  sfx('buy'); drawName();
+  $('pop-body').querySelector(`[data-name="${part}"]`).focus();
+});
+
+// ---------- Real players in the league ----------
+// Each group of 30 is one record online. Real players take spots first and bots fill the rest.
+// Put the two Firebase values here to switch it on. Empty means the league is you and bots, and nothing is sent.
+const LEAGUE_NET = { project: 'tower-turmoil', apiKey: 'AIzaSyCNAee4csawmdnppI6CvNISgVTV5FeocYs' };
+const netOn = () => !!(LEAGUE_NET.project && LEAGUE_NET.apiKey);
+const TOP_WAVE = 300;                 // nobody can really get this far, so higher scores are ignored
+const AUTH_KEY = 'tower-player', GROUP_KEY = 'tower-group';
+let group = store(GROUP_KEY), groupAt = 0, netBusy = false, netDown = false, dirty = false, closing = false;   // group: { id, week, rank, players: [{ uid, name, score, tl, gear }] }
+if (!group || !Array.isArray(group.players)) group = null;
+async function ask(url, body, token) {
+  const r = await fetch(url, { method: body ? 'POST' : 'GET', headers: { ...(body && !(body instanceof URLSearchParams) && { 'Content-Type': 'application/json' }), ...(token && { Authorization: 'Bearer ' + token }) }, body: body instanceof URLSearchParams ? body : body && JSON.stringify(body), signal: AbortSignal.timeout(8000) });
+  if (!r.ok) throw Object.assign(new Error('league ' + r.status), { status: r.status });
+  return r.json();
+}
+async function playerId() {           // a random ID from the server: no email, name or password
+  let a = store(AUTH_KEY);
+  if (a?.token && a.until > Date.now() + 6e4) return a;
+  let r = null;
+  if (a?.refresh) {
+    try { r = await ask('https://securetoken.googleapis.com/v1/token?key=' + LEAGUE_NET.apiKey, new URLSearchParams({ grant_type: 'refresh_token', refresh_token: a.refresh })); a = { uid: r.user_id, token: r.id_token, refresh: r.refresh_token, until: Date.now() + r.expires_in * 1000 }; }
+    catch (e) { if (e.status !== 400) throw e; r = null; }
+  }
+  if (!r) { r = await ask('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + LEAGUE_NET.apiKey, { returnSecureToken: true }); a = { uid: r.localId, token: r.idToken, refresh: r.refreshToken, until: Date.now() + r.expiresIn * 1000 }; }
+  store(AUTH_KEY, a);
+  return a;
+}
+const dbPath = () => `projects/${LEAGUE_NET.project}/databases/(default)/documents`, dbUrl = () => 'https://firestore.googleapis.com/v1/' + dbPath();
+const whole = n => ({ integerValue: String(Math.round(n)) }), words = t => ({ stringValue: t });
+const packGear = g => Object.values(g).map(([id, k]) => id + k).join(',');
+function readGear(t) {                // only accept relics the game knows
+  const g = {};
+  for (const x of String(t ?? '').split(',')) { const id = x.slice(0, -1), k = +x.slice(-1); if (Object.hasOwn(RELICS, id) && k >= 0 && k <= 5) g[RELICS[id].slot] = [id, k]; }
+  return g;
+}
+const myCard = () => ({ mapValue: { fields: { a: words(me_.a), b: words(me_.b), n: whole(me_.n), s: whole(siege.league.score), t: whole(S.tl), g: words(packGear(myGear())) } } });
+function readGroup(doc) {             // never trust what comes in: unknown words, relics or scores are dropped
+  const f = doc.fields, players = [];
+  for (const [uid, v] of Object.entries(f.players?.mapValue?.fields ?? {})) {
+    const c = v.mapValue?.fields ?? {}, name = { a: c.a?.stringValue, b: c.b?.stringValue, n: +c.n?.integerValue }, score = +c.s?.integerValue, tl = +c.t?.integerValue;
+    if (!/^[\w-]{1,128}$/.test(uid) || !goodName(name) || !(score > 0 && score <= TOP_WAVE)) continue;
+    players.push({ uid, name: nameText(name), score, tl: Math.min(10, Math.max(1, tl || 1)), gear: readGear(c.g?.stringValue) });
+  }
+  return { id: doc.name.split('/').pop(), week: +f.week.integerValue, rank: +f.rank.integerValue, players: players.slice(0, GROUP) };
+}
+function keepGroup(g) { group = g; groupAt = Date.now(); store(GROUP_KEY, g); }
+const fetchGroup = async id => keepGroup(readGroup(await ask(dbUrl() + '/groups/' + id, null, (await playerId()).token)));
+async function sendScore() {          // joins a group with the first score of the week, then updates it
+  const l = siege.league, { uid, token } = await playerId(), week = l.week, rank = l.rank, tag = week + '-' + rank, mine = 'players.`' + uid + '`';
+  const save = (id, fields, mask, exists) => ask(dbUrl() + ':commit', { writes: [{ update: { name: dbPath() + '/groups/' + id, fields }, ...(mask && { updateMask: { fieldPaths: mask } }), currentDocument: { exists } }] }, token);
+  const players = () => ({ mapValue: { fields: { [uid]: myCard() } } });
+  if (l.gid) return save(l.gid, { players: players() }, [mine], true);
+  for (let go = 0; go < 4; go++) {
+    const found = go < 3 && (await ask(dbUrl() + ':runQuery', { structuredQuery: { from: [{ collectionId: 'groups' }], where: { fieldFilter: { field: { fieldPath: 'open' }, op: 'EQUAL', value: words(tag) } }, limit: 1 } }, token)).find(r => r.document)?.document;
+    try {
+      let id;
+      if (found) {
+        id = found.name.split('/').pop();
+        const cards = found.fields.players.mapValue.fields, size = Object.keys(cards).length + (uid in cards ? 0 : 1);
+        await save(id, { players: players(), open: words(size >= GROUP ? '' : tag) }, [mine, 'open'], true);
+      } else {
+        id = Array.from(crypto.getRandomValues(new Uint8Array(20)), x => (x % 36).toString(36)).join('');
+        await save(id, { week: whole(week), rank: whole(rank), open: words(tag), players: players() }, null, false);
+      }
+      if (l.week === week) { l.gid = id; saveSiege(); }
+      return;
+    } catch (e) { if (go === 3 || !e.status) throw e; }   // someone took the spot first: look again
+  }
+}
+async function syncLeague(force) {
+  const l = siege.league;
+  if (!netOn() || netBusy || closing || owned.test || l.week !== weekNumber() || !l.score || !force && !dirty && l.gid && Date.now() - groupAt < 6e4) return;
+  netBusy = true;
+  try {
+    const sent = l.score;
+    if (dirty || !l.gid) { await sendScore(); dirty = l.score > sent; }
+    await fetchGroup(l.gid); netDown = false;
+  } catch (e) { netDown = e.status || 'no connection'; groupAt = Date.now(); }
+  netBusy = false;
+  if (screen_ === 'siege' && siegeView === 'main' && $('pop').hidden) drawPage();
+}
+addEventListener('online', () => syncLeague(true));
+document.addEventListener('visibilitychange', () => { if (document.hidden && dirty) syncLeague(true); });
+const others = l => netOn() && l.gid && group?.id === l.gid ? group.players.filter(p => p.uid !== store(AUTH_KEY)?.uid) : [];
+
 // ---------- League ----------
 // Nine ranks. Each week a group of 30 plays, and the top 7 move up.
 const LEAGUES = ['Bronze', 'Silver', 'Gold'].flatMap((n, i) => [1, 2, 3].map(k => ({ name: n + ' ' + k, tier: i, step: k, color: ['#c07a3c', '#b8c2cc', '#ffc62e'][i], edge: ['#5e3512', '#4c5661', '#7a4a06'][i] })));
@@ -1860,9 +1986,10 @@ const GROUP = 30, MOVE_UP = 7, MOVE_DOWN = 5;
 const BOT_BAR = [14, 18, 22, 27, 32, 37, 43, 49, 56];
 const PRIZES = [[[2, 0], [1, 0]], [[2, 1], [1, 1]], [[1, 3], [1, 2]]];   // for each tier: [first place, top 7] as [how many, rarity]
 const BOT_NAMES = ['Rusty Bot', 'Sir Clanksalot', 'Bolt Bucket', 'Gizmo Bot', 'Tin Knight', 'Cogsworth Bot', 'Beep Beard', 'Captain Circuit', 'Sprocket Bot', 'Widget Bot', 'Lord Lugnut', 'Robo Rook', 'Copper Bot', 'Dizzy Dynamo', 'Gear Grinder', 'Iron Noodle', 'Lady Laser', 'Madam Motor', 'Nuts N Bolts', 'Oily Bot', 'Piston Pete Bot', 'Queen Quartz Bot', 'Rivet Bot', 'Scrap King', 'Turbo Toaster', 'Uptime Bot', 'Volt Bot', 'Whirly Bot', 'Zappy Bot', 'Buzz Bot', 'Clutch Bot', 'Fuse Box Bot'];
-const weekNumber = () => Math.floor((dayNumber() + 3) / 7);   // weeks start on Monday
-const weekPart = () => { const n = new Date(); return ((dayNumber() + 3) % 7 + (n.getHours() * 60 + n.getMinutes()) / 1440) / 7; };
-const weekDaysLeft = () => 6 - (dayNumber() + 3) % 7;
+const worldDay = () => Date.now() / 864e5 + 3;                // the week ends at the same moment for everyone
+const weekNumber = () => Math.floor(worldDay() / 7);          // weeks start on Monday
+const weekPart = () => worldDay() % 7 / 7;
+const weekLeft = () => { const h = (7 - worldDay() % 7) * 24, d = Math.floor(h / 24); return d ? d + (d > 1 ? ' days left' : ' day left') : h >= 1 ? 'Ends in ' + Math.floor(h) + 'h' : 'Ends in ' + Math.ceil(h * 60) + 'm'; };
 const ordinal = n => n + (n % 100 > 10 && n % 100 < 14 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] ?? 'th');
 function makeBots(rank, week) {       // the same week and rank always give the same bots
   let seed = week * 131 + rank * 17 + 5;
@@ -1879,19 +2006,27 @@ function makeBots(rank, week) {       // the same week and rank always give the 
 }
 const botScore = (b, part) => b.runs.reduce((m, [t, s]) => t <= part && s > m ? s : m, 0);
 function standings(part = weekPart(), league = siege.league) {
-  return [{ name: 'You', you: true, score: league.score }, ...makeBots(league.rank, league.week).map(b => ({ name: b.name, bot: true, gear: b.gear, tl: b.tl, score: botScore(b, part) }))].sort((a, b) => b.score - a.score || (b.you ? 1 : 0) - (a.you ? 1 : 0));
+  const real = others(league), bots = makeBots(league.rank, league.week).map((b, i) => [i * 11 % (GROUP - 1), b]).sort((a, b) => a[0] - b[0]).map(x => x[1]);   // mixed order, so strong and easy bots leave evenly
+  return [{ id: '', name: nameText(), you: true, score: league.score }, ...real.map(p => ({ ...p, id: '@' + p.uid })),
+    ...bots.slice(0, Math.max(0, GROUP - 1 - real.length)).map(b => ({ id: b.name, name: b.name, bot: true, gear: b.gear, tl: b.tl, score: botScore(b, part) }))]
+    .sort((a, b) => b.score - a.score || (b.you ? 2 : b.bot ? 0 : 1) - (a.you ? 2 : a.bot ? 0 : 1));
 }
 let weekNews = null;
 function checkWeek() {                // closes last week: prizes, then up, down or stay
   const l = siege.league, now = weekNumber();
   if (!l.week) { l.week = now; saveSiege(); return; }
-  if (l.week >= now) return;
+  if (l.week >= now || closing === true) return;
+  if (netOn() && l.gid && closing !== 'ready') {   // get everyone's last scores before handing out prizes
+    closing = true;
+    fetchGroup(l.gid).catch(() => {}).finally(() => { closing = 'ready'; checkWeek(); closing = false; if (screen_ === 'siege' && $('pop').hidden) drawPage(); });
+    return;
+  }
   const place = standings(1).findIndex(p => p.you) + 1, tier = LEAGUES[l.rank].tier, from = l.rank, played = l.score > 0;
   let prize = null, gems = 0;
   if (played && place <= MOVE_UP) { prize = PRIZES[tier][place === 1 ? 0 : 1]; siege.relics.crown[prize[1]] += prize[0]; autoWear(); l.rank = Math.min(LEAGUES.length - 1, l.rank + 1); }
   else if (tier > 0 && place > GROUP - MOVE_DOWN) l.rank--;
   if (played) { gems = place <= MOVE_UP ? 10 : 5; wallet.gems += gems; saveWallet(); weekNews = { place, from, to: l.rank, prize, gems }; }
-  l.week = now; l.score = 0;
+  l.week = now; l.score = 0; l.gid = ''; dirty = false;
   saveSiege();
 }
 
@@ -1910,12 +2045,12 @@ const chip = i => `style="--r:${RARITY[i].color}"`;
 const prizeText = ([n, i]) => `${n} ${RARITY[i].name.toLowerCase()} Crown${n > 1 ? 's' : ''}`;
 
 function drawSiege() {
-  siegeDay(); checkWeek();
+  siegeDay(); checkWeek(); syncLeague();
   if (siegeView === 'tower') return drawTowerPage();
   if (siegeView === 'merge') return drawMergePage();
-  const run = nextRun(), from = siegeStart(), l = siege.league, L = LEAGUES[l.rank], table = standings(), me = table.findIndex(p => p.you), days = weekDaysLeft();
+  const run = nextRun(), from = siegeStart(), l = siege.league, L = LEAGUES[l.rank], table = standings(), me = table.findIndex(p => p.you), real = table.filter(p => !p.bot).length;
   const drop = L.tier > 0 ? GROUP - MOVE_DOWN : GROUP;
-  const line = (p, i) => `<li data-do="look" data-id="${p.you ? '' : p.name}" class="${p.you ? 'you' : ''} ${i < MOVE_UP ? 'up' : i >= drop ? 'down' : ''}"><b>${i + 1}</b><span>${p.bot ? BOT_ICON : ''}${p.name}${p.bot ? '<i>BOT</i>' : ''}</span><em>${p.score ? 'Wave ' + p.score : '–'}</em><svg viewBox="0 0 24 24" class="go" aria-hidden="true"><path d="M8 4L17 12L8 20" fill="none" stroke="currentColor" stroke-width="3.500"/></svg></li>`;
+  const line = (p, i) => `<li data-do="look" data-id="${p.id}" class="${p.you ? 'you' : ''} ${i < MOVE_UP ? 'up' : i >= drop ? 'down' : ''}"><b>${i + 1}</b><span>${p.bot ? BOT_ICON : ''}${p.name}${p.bot ? '<i>BOT</i>' : ''}</span><em>${p.score ? 'Wave ' + p.score : '–'}</em><svg viewBox="0 0 24 24" class="go" aria-hidden="true"><path d="M8 4L17 12L8 20" fill="none" stroke="currentColor" stroke-width="3.500"/></svg></li>`;
   const near = table.map((p, i) => [p, i]).filter(([, i]) => wholeGroup || i < 3 || Math.abs(i - me) <= 1 || i === MOVE_UP - 1);
   const rows = near.map(([p, i], k) => (k && i - near[k - 1][1] > 1 ? '<li class="gap">···</li>' : '') + line(p, i) + (i === MOVE_UP - 1 && l.rank < LEAGUES.length - 1 ? '<li class="mark">Top 7 move up</li>' : '')).join('');
   const n = Math.floor(siege.dust / DUST_PER_RELIC);
@@ -1927,18 +2062,20 @@ function drawSiege() {
     <h2>Relics<small>Only work in the Siege</small></h2>
     <div class="doors"><button data-do="tower">${towerIcon()}<b>Your tower</b><small>${Object.keys(siege.worn).length} of 6 slots filled</small></button><button data-do="merge"><span class="trio">${['sun', 'ember', 'prism'].map(id => relicSvg(id, 0)).join('')}</span><b>Merge</b><small>${mergesReady() ? 'Ready to merge!' : 'Turn 3 relics into 1'}</small>${mergesReady() ? '<i class="dot"></i>' : ''}</button></div>
     <div class="row forge">${DUST_SVG}<p><b>${siege.dust} / ${DUST_PER_RELIC} dust</b>${DUST_PER_RELIC} dust makes a random grey relic</p><button data-do="make" ${n ? '' : 'disabled'}>${n > 1 ? 'Make ' + Math.min(n, 10) : 'Make'}</button></div>
-    <h2>League<small>${days ? days + (days > 1 ? ' days left' : ' day left') : 'Ends tonight'}</small></h2>
-    <div class="league"><div class="rank">${badge(l.rank)}<p><b>${L.name}</b>1 player, ${GROUP - 1} practice bots</p></div>
+    <h2>League<small>${weekLeft()}</small></h2>
+    <div class="league"><div class="rank">${badge(l.rank)}<p><b>${L.name}</b>${real} player${real > 1 ? 's' : ''}, ${GROUP - real} bot${GROUP - real === 1 ? '' : 's'}${!netOn() ? '' : owned.test ? '<br>Turn off test mode to join real players' : netDown ? `<br>Can't reach the league (${netDown}). Trying again soon.` : l.score ? '' : '<br>Play a run to join real players'}</p></div>
+      <button class="myname" data-do="name" aria-label="Change your name, now ${nameText()}"><small>Your name</small><b>${nameText()}</b>${PENCIL}</button>
       <ol>${rows}</ol><button class="more" data-do="group">${wholeGroup ? 'Show less' : 'Show all 30'}</button>
       <p class="prizes-line">1st: ${prizeText(PRIZES[L.tier][0])}. Top 7: ${prizeText(PRIZES[L.tier][1])}.${L.tier ? ' Last 5 move down.' : ''}</p></div>
     ${owned.test ? '<h2>Test tools</h2><div class="pair"><button class="wide" data-do="t-dust">+100 dust</button><button class="wide" data-do="t-crown">+3 Crowns</button><button class="wide" data-do="t-week">End week</button><button class="wide" data-do="t-all">1 of each Mythic</button><button class="wide" data-do="t-mix">30 random relics</button><button class="wide" data-do="t-tour">Siege tutorial</button></div>' : ''}`;
 }
 function howSiege() {
-  popup('How the Siege works', `<ul class="how"><li>Waves never stop. See how far you get!</li><li><b>Dustlings</b> are glowing stone creatures that run across your ring. Kill them before they escape to get relic dust. <b>Tap one</b> to make your tower aim at it.</li><li>Beat a boss to <b>pick a power</b> for the rest of the run.</li><li>10 dust makes a random grey relic. Merge 3 from the same slot and color into a better one.</li><li>Your tower has 6 relic slots. Try different relics to find the best mix.</li><li>Your best wave each week counts in the league. The top 7 move up and win Crowns. Tap anyone in the league to see their relics.</li></ul>`, [['Got it'], ['Show me around', () => siegeTourAgain(false)]]);
+  popup('How the Siege works', `<ul class="how"><li>Waves never stop. See how far you get!</li><li><b>Dustlings</b> are glowing stone creatures that run across your ring. Kill them before they escape to get relic dust. <b>Tap one</b> to make your tower aim at it.</li><li>Beat a boss to <b>pick a power</b> for the rest of the run.</li><li>10 dust makes a random grey relic. Merge 3 from the same slot and color into a better one.</li><li>Your tower has 6 relic slots. Try different relics to find the best mix.</li><li>Your best wave each week counts in the league. The top 7 move up and win Crowns. Tap anyone in the league to see their relics.</li><li>Tap <b>Your name</b> in the league to pick a new one. One change a day is free, and more for watching an ad.</li></ul>`, [['Got it'], ['Show me around', () => siegeTourAgain(false)]]);
 }
 function siegeAction(act, id) {
   if (act === 'run') startSiege();
   if (act === 'how') howSiege();
+  if (act === 'name') return openName();
   if (act === 'skip') { siege.skip = !siege.skip; saveSiege(); }
   if (act === 'group') wholeGroup = !wholeGroup;
   if (act === 'make') {
@@ -2013,10 +2150,10 @@ function drawTowerPage() {
     ${Object.keys(g).length ? `<h2>Your mix</h2>${buildList(g)}` : ''}
     ${siege.run ? '<p class="note">Changes count from your next run.</p>' : ''}`;
 }
-function lookAt(name) {               // a practice bot's tower
-  const table = standings(), i = table.findIndex(p => p.name === name), p = table[i];
+function lookAt(id) {                 // another player's or a bot's tower
+  const table = standings(), i = table.findIndex(p => p.id === id), p = table[i];
   if (!p) return;
-  popup(p.name, `<p class="who">${BOT_ICON}<i>BOT</i> ${ordinal(i + 1)} place, ${p.score ? 'wave ' + p.score : 'no run yet'}</p>${stage(p.gear, p.tl, '', false)}${buildList(p.gear)}`, [['Close']]);
+  popup(p.name, `<p class="who">${p.bot ? BOT_ICON + '<i>BOT</i> ' : ''}${ordinal(i + 1)} place, ${p.score ? 'wave ' + p.score : 'no run yet'}</p>${stage(p.gear, p.tl, '', false)}${buildList(p.gear)}`, [['Close']]);
 }
 
 // ---- Merge page: the first relic you pick is the one you keep, the other two are used up
@@ -2210,7 +2347,7 @@ function drawLoading(t) {
   ctx = main;
 }
 function preload() {                  // fetches what the game needs while the logo is up
-  const jobs = [document.fonts?.ready, document.fonts?.load('20px "Lilita One"'), ...Object.values(MUSIC).map(m => fetch(m.file).then(r => r.arrayBuffer()))];
+  const jobs = [document.fonts?.ready, document.fonts?.load('20px "Lilita One"'), ...Object.values(MUSIC).filter(m => !m.file.startsWith('data:')).map(m => fetch(m.file).then(r => r.arrayBuffer()))];
   loading.of = jobs.length;
   for (const j of jobs) Promise.resolve(j).catch(() => {}).then(() => { if (loading?.kind === 'app') loading.done++; });
 }
@@ -2406,7 +2543,7 @@ function logBattle(result) {          // 'Complete', 'Fail' or 'Quit'
 }
 
 // ---------- Help and feedback ----------
-const EMAIL = 'voidriftsurvivor@gmail.com';
+const EMAIL = 'gorefiendz.games@gmail.com';
 let rating = 0;
 function report() {
   const hard = Object.entries(play.losses).sort((a, b) => b[1] - a[1])[0];
@@ -2618,6 +2755,7 @@ const SIEGE_LESSONS = [
   { when: onSiege('merge'), before: top__, at: find('.altar'), html: '<b>6 colors</b><br>Grey, Green, Blue, Purple, Legendary and Mythic. It always takes 3 from the same slot and color to go up one.' },
   { when: onSiege('merge'), before: top__, at: find('.back'), tap: true, text: 'Now go back.' },
   { id: 'league', when: onSiege('main'), before: bring('.league .rank'), at: find('.league .rank'), html: '<b>Your league</b><br>Your best wave each week counts. Finish in the top 7 to move up. Tap any player to see their relics.' },
+  { when: onSiege('main'), before: bring('.myname'), at: find('.myname'), html: '<b>Your name</b><br>This is what others see in the league. Tap it any time to shuffle a new one. One change a day is free.' },
   { when: onSiege('main'), before: bring('.prizes-line'), at: find('.prizes-line'), html: '<b>Crowns</b><br>You can only win them in the league. A Crown goes on top of your tower and makes all your other relics stronger.' },
   { when: onSiege('main'), before: top__, at: find('.runs'), html: '<b>Your runs</b><br>You get 3 free runs a day, 2 more for ads, and extra ones for gems. From wave 20 on, you can skip the easy waves.' },
   { skip: again, when: onSiege('main'), before: top__, at: find('[data-do=run]'), tap: true, html: '<b>You\'re ready!</b><br>Time for a real run. Good luck!' }
