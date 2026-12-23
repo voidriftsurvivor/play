@@ -1,0 +1,28 @@
+plugins { id 'com.android.application' }
+android {
+  namespace 'com.gorefiendzgames.towerturmoil'
+  compileSdk 36
+  defaultConfig {
+    applicationId 'com.gorefiendzgames.towerturmoil'
+    minSdk 24
+    targetSdk 36
+    versionCode Integer.parseInt(System.getenv('BUILD_NUMBER') ?: '1')
+    versionName '1.0.' + (System.getenv('BUILD_NUMBER') ?: '1')
+  }
+  signingConfigs {
+    upload {
+      storeFile rootProject.file('upload.p12')
+      storeType 'PKCS12'
+      storePassword System.getenv('UPLOAD_PASSWORD')
+      keyAlias 'upload'
+      keyPassword System.getenv('UPLOAD_PASSWORD')
+    }
+  }
+  buildTypes { release { signingConfig signingConfigs.upload; minifyEnabled false } }
+  compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+  androidResources { noCompress 'mp3', 'ttf' }
+}
+dependencies {
+  implementation 'androidx.activity:activity:1.10.1'
+  implementation 'androidx.webkit:webkit:1.14.0'
+}
