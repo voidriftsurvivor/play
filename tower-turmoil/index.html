@@ -91,6 +91,17 @@ body:not([data-screen=battle]) :is(.hud,#pause,#boss,#speed,#held),body:not([dat
 #help-open svg{display:block;width:100%;height:100%}
 #speed{position:absolute;top:9px;left:10px;min-width:54px;height:44px;border-radius:99px;background:#3a2417;font-size:20px}
 #speed.on{background:#ffc62e;color:#33160c}
+#loading{position:fixed;inset:0;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;text-align:center;background:#3a2417;transition:opacity .25s}
+#loading[hidden]{display:none}#loading.gone{opacity:0;pointer-events:none}
+#load-art{position:absolute;inset:0;width:100%;height:100%}#loading.app #load-art,#loading.app .load-head,#loading.app #load-boss,#loading:not(.app) #load-logo{display:none}
+.load-head{position:relative;width:100%;padding:max(8vh,34px) 16px 34px;background:linear-gradient(rgba(31,18,10,.92),rgba(31,18,10,.75) 65%,transparent)}
+.load-head b{display:block;font-weight:400;font-size:46px;line-height:1;color:#ffd75e}.load-head span{display:block;margin-top:7px;font-size:23px}
+#load-logo{width:min(86vw,400px);margin:auto}#load-logo svg{display:block;width:100%;overflow:visible}#load-logo :is(.lg-one,.lg-two,.lg-eyes){transform-box:fill-box;transform-origin:center}
+.load-foot{position:relative;width:100%;padding:46px 22px max(7vh,30px);background:linear-gradient(transparent,rgba(31,18,10,.8) 32%,rgba(31,18,10,.95))}#loading.app .load-foot{background:none}#loading.app{background:radial-gradient(ellipse 95% 48% at 50% 46%,#f0c583,#d49c58 45%,#8a5a2b 78%,#3a2417 115%)}#loading.app #load-tip{font-size:20px;text-shadow:0 2px 3px rgba(31,18,10,.8)}
+#load-boss{display:block;font-weight:400;font-size:25px;color:#ffd75e}#load-tip{min-height:46px;max-width:330px;margin:8px auto 14px;font-size:18px;line-height:1.25}
+.load-bar{height:20px;max-width:310px;margin:auto;padding:4px;border-radius:99px;background:#1f120a}.load-bar i{display:block;width:4%;height:100%;border-radius:99px;background:#ffc62e}
+#loading.siege .load-bar i{background:#ff5a45}#loading.siege .load-head b,#loading.siege #load-boss{color:#ff8a73}
+@media(prefers-reduced-motion:reduce){#load-logo g{animation:none!important}}
 #pop{position:fixed;inset:0;z-index:4;display:grid;padding:14px;background:rgba(31,18,10,.85)}
 #pop .sheet{text-align:center;max-width:350px}#pop p{font-size:18px}
 #pop-buttons{display:grid;gap:9px;margin-top:4px}#pop-buttons .big{color:#fff6de}#pop-buttons .gold{color:#33160c}
@@ -278,6 +289,10 @@ body[data-screen=perm] #panel{border-left:0}body[data-screen=perm] #cards{grid-t
 <div class="page" id="daily"></div>
 <div class="page" id="siege"></div>
 </main>
+<div id="loading" class="app" role="status" aria-label="Loading"><canvas id="load-art"></canvas>
+<div class="load-head"><b id="load-top"></b><span id="load-sub"></span></div><div id="load-logo"></div>
+<div class="load-foot"><b id="load-boss"></b><p id="load-tip">Don't let them reach the tower!</p><div class="load-bar"><i id="load-fill"></i></div></div></div>
+<script>document.getElementById('load-logo').append(document.querySelector('#logo svg').cloneNode(true));</script>
 <section id="panel" data-cat="attack" aria-label="Upgrades">
 <div class="loot" id="bank"><span aria-label="coins"><svg><use href="#i-coin"/></svg><b id="coins" style="font-weight:400">0</b></span><div id="found"></div><span id="dust-count" aria-label="relic dust"><i></i><b id="run-dust" style="font-weight:400">0</b></span></div>
 <div class="loot" id="wallet"></div>
@@ -1605,7 +1620,7 @@ function enterSiege() {
     S.picks = Math.floor((from - 1) / 10); S.pickIn = .5;     // and still gives the powers
   }
   noteRun(S.wave + 1); saveSiege();   // saved from the very start, even before the first wave
-  openTab('attack'); show('battle');
+  openTab('attack'); show('battle'); openLoading('siege');
   sendStat('design', 'siege:start');
 }
 function addDust(n) { if (S.noDust && S.noDust === S.wave) return; siege.dust += n; S.dust += n; if (siege.run) siege.run.got = true; saveSiege(); }
@@ -1617,7 +1632,7 @@ function continueSiege() {
   Object.assign(S, { wave: run.wave - 1, coins: run.coins, lv: { ...S.lv, ...run.lv }, dust: run.dust, revived: run.revived, bestBefore: run.bestBefore, noDust: run.got ? run.wave : 0, powers: { ...run.powers }, picks: run.picks || 0, pickIn: .8, stood: !!run.stood });
   showHeld();
   S.hp = Math.max(1, Math.min(run.hp, stat('health')));
-  openTab('attack'); show('battle');
+  openTab('attack'); show('battle'); openLoading('siege');
 }
 
 // ---- Waves
@@ -1926,6 +1941,66 @@ function drawPowers() {
     ctx.beginPath(); ctx.arc(0, 0, r, 0, TAU); ctx.fill(); ctx.stroke();
   }
 }
+
+// ---------- Loading screens ----------
+const TIPS = {
+  battle: ['Upgrades bought in battle last for that battle. Armory upgrades last forever.', 'Bigger mobs pay more.', 'Red mobs drop rubies, green drop emeralds and blue drop sapphires.', 'You can replay beaten levels to earn more for the Armory.', 'More range lets your tower start shooting sooner.', 'Armory upgrades also level up your tower.'],
+  siege: ['Tap a Dustling and your tower shoots it first.', 'Ghosts can\'t be shot until they get close.', 'A skeleton\'s shield blocks 3 hits.', 'Shamans heal the mobs around them.', 'Bombers blow up when they reach your tower.', 'Beat a boss to pick a power.', 'Waves that take too long make the mobs furious.', 'Merge 3 of the same relic into a better one.']
+};
+const BOSS_TIPS = { summon: 'calls slimes to help him.', rage: 'runs faster when he is hurt.', heal: 'slowly heals himself.', shield: 'sometimes hides behind a shield.', split: 'splits when he is hurt.' };
+let loading = null;                   // the loading screen that is up now, if any
+function openLoading(kind) {
+  const b = siegeRun ? null : bossOf(S.level), wave = S.wave + 1;
+  loading = { kind, at: performance.now(), for: kind === 'app' ? 1700 : 1500, done: 0, of: 1 };
+  if (kind === 'app') return;
+  if (ground.world !== worldNow()) paintGround();
+  $('load-top').textContent = kind === 'siege' ? 'The Siege' : 'Level ' + S.level;
+  $('load-sub').textContent = kind === 'siege' ? 'Wave ' + wave : worldOf(S.level).name;
+  $('load-boss').textContent = kind === 'siege' ? (siege.best ? 'Best wave: ' + siege.best : 'How far can you get?') : 'Boss: ' + b.name;
+  $('load-tip').textContent = b && Math.random() < .5 ? b.name + ' ' + BOSS_TIPS[b.power] : pick2(TIPS[kind]);
+  loading.boss = b && { x: 0, y: -1, r: 62, kind: worldOf(S.level).kind, color: LOOT[b.loot].slime, boss: true, power: b.power, name: b.name, wobble: 0, flash: 0, lunge: 0, hp: 1, maxHp: 1, shield: 0 };
+  $('loading').className = kind; $('loading').hidden = false;
+  drawLoading(0);
+}
+const pick2 = list => list[Math.floor(Math.random() * list.length)];
+function closeLoading() { loading = null; $('loading').classList.add('gone'); setTimeout(() => { if (!loading) $('loading').hidden = true; }, 260); }
+function runLoading(now) {            // runs every frame while a loading screen is up
+  const l = loading, t = (now - l.at) / l.for;
+  // The app screen really waits for the font and music, but never longer than 6 seconds.
+  const part = l.kind === 'app' ? Math.min(t, .15 + .85 * l.done / l.of) : t;
+  $('load-fill').style.width = Math.min(100, Math.max(4, part * 100)) + '%';
+  if (l.kind !== 'app') drawLoading(now / 1000);
+  if (part >= 1 || now - l.at > 6000) closeLoading();
+}
+function drawLoading(t) {
+  const c = $('load-art'), box = c.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2), main = ctx;
+  if (!box.width) return;
+  if (c.width !== Math.round(box.width * dpr)) { c.width = Math.round(box.width * dpr); c.height = Math.round(box.height * dpr); }
+  const w = c.width / dpr, h = c.height / dpr;
+  ctx = c.getContext('2d'); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const k = Math.max(c.width / ground.width, c.height / ground.height);
+  ctx.drawImage(ground, (c.width - ground.width * k) / 2, (c.height - ground.height * k) / 2, ground.width * k, ground.height * k);
+  ctx.setTransform(dpr, 0, 0, dpr, w / 2 * dpr, h * .5 * dpr);
+  const mob = (kind, color, x, y, r, more) => { ctx.save(); ctx.translate(x, y); drawMob({ x: 0, y: -1, r, kind, color, wobble: t * 7 + x, flash: 0, lunge: 0, hp: 1, maxHp: 1, glow: 0, guard: 0, ...more }); ctx.restore(); };
+  if (loading?.kind === 'siege' || !loading?.boss) {
+    halo(0, -h * .06, Math.min(w * .75, 300), '255,80,60', .55);
+    ctx.save(); ctx.translate(0, -34); drawMob({ x: 0, y: -1, r: 58, kind: 'imp', color: '#7a1f3a', boss: true, power: 'lord', name: 'Siege Lord', wobble: t * 4, flash: 0, lunge: 0, hp: 1, maxHp: 1, shield: 0 }); ctx.restore();
+    mob('skeleton', SIEGE_MOBS.find(m => m.kind === 'skeleton').color, -112, 38, 25, { guard: 3 }); mob('shaman', SIEGE_MOBS.find(m => m.kind === 'shaman').color, 108, 36, 25);
+    mob('ghost', SIEGE_MOBS.find(m => m.kind === 'ghost').color, -48, 72, 21); mob('bomber', SIEGE_MOBS.find(m => m.kind === 'bomber').color, 44, 74, 21);
+  } else {
+    const b = loading.boss, colors = ['coins', 'rubies', 'emeralds', 'sapphires'].map(k => LOOT[k].slime);
+    halo(0, -20, Math.min(w * .7, 260), '255,240,190', .75);
+    b.wobble = t * 4; ctx.save(); ctx.translate(0, -22); drawMob(b); ctx.restore();
+    [[-118, 34, 19], [116, 36, 20], [-62, 70, 24], [58, 72, 22]].forEach(([x, y, r], i) => mob(b.kind, colors[i], x, y, r));
+  }
+  ctx = main;
+}
+function preload() {                  // fetches what the game needs while the logo is up
+  const jobs = [document.fonts?.ready, document.fonts?.load('20px "Lilita One"'), ...Object.values(MUSIC).map(m => fetch(m.file).then(r => r.arrayBuffer()))];
+  loading.of = jobs.length;
+  for (const j of jobs) Promise.resolve(j).catch(() => {}).then(() => { if (loading?.kind === 'app') loading.done++; });
+}
+$('loading').addEventListener('pointerdown', () => { if (loading && loading.kind !== 'app' && performance.now() - loading.at > 350) closeLoading(); });
 
 // ---------- Season pass ----------
 // A new season starts every month. Playing earns points, and points open rewards.
@@ -2264,10 +2339,10 @@ $('afk').addEventListener('click', openAfk);
 for (const b of document.querySelectorAll('.sound')) b.addEventListener('click', () => setSound(!soundOn));
 for (const b of document.querySelectorAll('.music')) b.addEventListener('click', () => setMusic(!musicOn));
 for (const id of ['shop', 'daily', 'siege']) $(id).addEventListener('click', e => { const b = e.target.closest('[data-do]'); if (b && !b.disabled) pageAction(b); });
-$('again').addEventListener('click', () => { if (siegeRun) return startSiege(); if (S.won) chosen = Math.min(CFG.levels, S.level + 1); restart(); openTab('attack'); beginBattle(); });
+$('again').addEventListener('click', () => { if (siegeRun) return startSiege(); if (S.won) chosen = Math.min(CFG.levels, S.level + 1); restart(); openTab('attack'); beginBattle(); openLoading('battle'); });
 $('lv-down').addEventListener('click', () => pickLevel(chosen - 1));
 $('lv-up').addEventListener('click', () => pickLevel(chosen + 1));
-$('start').addEventListener('click', () => { siegeRun = false; restart(); openTab('attack'); show('battle'); beginBattle(); });
+$('start').addEventListener('click', () => { siegeRun = false; restart(); openTab('attack'); show('battle'); beginBattle(); openLoading('battle'); });
 $('nav').addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (!t || t.dataset.go === screen_) return; if (t.dataset.go === 'siege' && !siegeOpen()) { toast(`Siege opens at level ${SIEGE.opens}`); return; } show(t.dataset.go); });
 $('pause').addEventListener('click', () => { if (!S.over) setPaused(true); });
 $('resume').addEventListener('click', () => setPaused(false));
@@ -2305,7 +2380,7 @@ function frame(now) {
   if (screen_ === 'home' || screen_ === 'perm') drawHome(dt);
   else if (screen_ !== 'battle') {}
   else {
-    if (!paused && !tip && $('ad').hidden && $('pop').hidden) {
+    if (!loading && !paused && !tip && $('ad').hidden && $('pop').hidden) {
       if (fast && !canSpeed()) setFast(false);
       for (let i = fast ? 2 : 1; i > 0; i--) if (!S.over) update(dt);
       updateEffects(dt);
@@ -2313,7 +2388,8 @@ function frame(now) {
     draw(); refresh();
   }
   if (screen_ === 'home') showAfk();
-  teach(); greet(); runMusic();
+  if (loading) runLoading(now); else { teach(); greet(); }
+  runMusic();
   requestAnimationFrame(frame);
 }
 function start(saved) {
@@ -2326,6 +2402,7 @@ function start(saved) {
   openTab('attack'); setSound(soundOn); setMusic(musicOn); setFast(false);
   new ResizeObserver(resize).observe($('field'));
   resize();
+  if (saved?.lv) $('loading').hidden = true; else { openLoading('app'); preload(); }
   requestAnimationFrame(t => { last = t; frame(t); });
 }
 window.claude?.hot?.snapshot?.(() => ({ ...S, screen: screen_ }));
