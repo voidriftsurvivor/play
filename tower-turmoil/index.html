@@ -154,6 +154,28 @@ body:not([data-screen=battle]) :is(.hud,#pause,#boss,#speed,#held),body:not([dat
 .ranks{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 0}
 .how{margin:0;padding:0;list-style:none;text-align:left;font-size:16px;line-height:1.35}.how li{margin-bottom:9px}.how b{font-weight:400;color:#c01f12}
 #siege .pair .wide{flex:1;width:auto;min-width:0;margin:0;padding:0 4px;font-size:16px}
+.doors{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}.doors button{position:relative;display:grid;justify-items:center;gap:1px;min-height:118px;padding:11px 6px;border-radius:14px;background:#fff1d0;color:#33211a;box-shadow:0 4px 0 #b59a68}.doors svg{width:50px;height:50px}.doors b{font-size:20px}.doors small{font-size:14px;color:#6b5a48}.doors .dot{position:absolute;right:9px;top:9px}
+.trio{display:flex}.trio svg{margin:0 -7px}.dot{width:13px;height:13px;border-radius:50%;background:#ffc62e;border:2px solid #33160c}
+.league li{cursor:pointer}.league .go{width:12px;height:12px;flex:none;color:#8a7a60}
+#siege header{flex-wrap:nowrap}.back{width:44px;height:44px;border-radius:11px;background:#3b2a45;color:#ffe27a}.back svg{width:24px;height:24px}#siege header .back+h1{flex:1}.to-merge{position:relative;min-height:44px;padding:0 14px;border-radius:11px;background:#c8321f;color:#fff}.to-merge .dot{position:absolute;right:-3px;top:-3px}
+.stage{position:relative;width:min(100%,370px);aspect-ratio:1/1.02;margin:6px auto 0;border-radius:16px;background:radial-gradient(circle at 50% 52%,#6b3a4e,#2a1a35 72%)}.stage canvas{position:absolute;inset:0;width:100%;height:100%}
+.slot{--r:#6d5a7c;position:absolute;translate:-50% -50%;display:grid;place-items:center;width:66px;height:66px;padding:0;border-radius:16px;background:color-mix(in srgb,var(--r) 45%,#fff1d0);border:4px solid var(--r);box-shadow:0 0 14px var(--r),inset 0 0 0 2px #1f1428}
+.slot svg{width:44px;height:44px}.slot span{position:absolute;bottom:-13px;padding:1px 7px;border-radius:7px;background:#1f1428;color:#fff6de;font-size:12px;line-height:16px}.slot.none{background:#3b2a45;border-style:dashed;box-shadow:none}.slot.none svg{opacity:.4}.slot.on{outline:4px solid #ffe27a;outline-offset:2px}
+#siege .slot:active{translate:-50% -48%}
+.kinds{display:grid;gap:8px}.kind{--r:#c9b48c;display:flex;align-items:center;gap:10px;padding:9px;border-radius:12px;background:#fff1d0;color:#33211a;box-shadow:inset 0 0 0 4px var(--r)}.kind.on{background:#ffe9a8}.kind p{flex:1;margin:0;font-size:14px;line-height:1.25}.kind p b{display:block;font-size:18px}.kind .rare{display:block;color:var(--r);filter:brightness(.8)}
+.kind button{min-height:44px;padding:0 13px;border-radius:10px;background:#c8321f;color:#fff;box-shadow:0 3px 0 #7e1b0f}.kind em{font-style:normal;font-size:14px;color:#24801f}
+.build{margin:0;padding:8px 12px;list-style:none;border-radius:12px;background:#57416a;text-align:left;font-size:15px}.build li{display:flex;align-items:center;gap:9px;min-height:36px;line-height:1.2}.build span{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:8px;background:var(--r)}.build svg{width:24px;height:24px}
+#pop .build{background:#ecd9ae;font-size:14px}#pop .stage{width:270px}#pop .slot{width:50px;height:50px;border-radius:12px}#pop .slot svg{width:33px;height:33px}#pop .who{display:flex;align-items:center;justify-content:center;gap:6px;margin:4px 0 8px}#pop .who i{padding:1px 6px;border-radius:5px;background:#8d949b;color:#fff;font-style:normal;font-size:12px}
+.altar{margin:8px auto 0;padding:11px;border-radius:16px;background:radial-gradient(circle at 50% 20%,#6b3a4e,#2a1a35);text-align:center}.spots{display:flex;align-items:end;justify-content:center;gap:8px}.spots small{display:block;margin-bottom:4px;color:#ffd9c9}.spots span{display:flex;gap:5px}.arrow{width:24px;height:24px;margin-bottom:17px}
+.altar p{min-height:44px;margin:10px 4px 2px;font-size:15px;line-height:1.3}.altar p b{display:block;font-size:18px;color:#ffe27a}
+.tile{--r:#6d5a7c;position:relative;display:grid;place-items:center;width:58px;height:58px;padding:0;border-radius:13px;border:4px solid var(--r);background:color-mix(in srgb,var(--r) 40%,#fff1d0)}.tile svg{width:38px;height:38px}.tile i{position:absolute;bottom:-7px;padding:0 4px;border-radius:5px;background:#1f1428;color:#ffe27a;font-style:normal;font-size:10px;line-height:14px;white-space:nowrap}
+.tile.empty{border-style:dashed;background:none;color:#b8a5c4;font-size:19px}.tile.result{opacity:.55}.tile.ready{opacity:1;box-shadow:0 0 20px var(--r);animation:tip-bounce .9s infinite alternate}
+.tabs{display:flex;gap:5px;margin:12px auto 10px}.tabs button{flex:1;min-width:0;height:44px;border-radius:10px;background:#57416a;color:#fff6de}.tabs svg{width:26px;height:26px}.tabs [aria-pressed=true]{background:#ffd34d;color:#33211a}
+.tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:11px 6px;justify-items:center}.tiles .fit::after{content:"";position:absolute;right:-5px;top:-5px;width:12px;height:12px;border-radius:50%;background:#ffc62e;border:2px solid #33160c}.tiles .dim{opacity:.3}.tiles .picked{outline:4px solid #ffe27a;opacity:.6}
+.quick{margin-top:18px;background:#6d4a9a!important;box-shadow:0 3px 0 #3b2459!important;font-size:17px}
+.reveal{display:grid;place-items:center;width:120px;height:120px;margin:12px auto;border-radius:26px;border:6px solid var(--r);background:color-mix(in srgb,var(--r) 40%,#fff1d0);box-shadow:0 0 34px var(--r);animation:lg-slam .45s cubic-bezier(.3,1.4,.6,1)}.reveal svg{width:84px;height:84px}
+@media(prefers-reduced-motion:reduce){.tile.ready,.reveal{animation:none}}
+#siege .pair{flex-wrap:wrap}#siege .pair .wide{min-width:30%}
 .season{display:flex;gap:6px}.tiers{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x pan-y;padding-bottom:6px;overscroll-behavior-x:contain}
 .tier{flex:none;display:grid;grid-template-rows:18px 54px 60px;gap:5px;width:72px;text-align:center}.season>.tier{width:46px}
 .tier div{display:grid;place-content:center;justify-items:center;padding:3px;border-radius:9px;background:#fff1d0;color:#33211a;font-size:15px;line-height:1.1}
@@ -182,6 +204,7 @@ body:not([data-screen=battle]) :is(.hud,#pause,#boss,#speed,#held),body:not([dat
 @media(prefers-reduced-motion:reduce){#tip.tap :is(#tip-arrow,#tip-hole){animation:none}}
 #tip-card{position:absolute;left:50%;translate:-50% 0;width:min(340px,92vw);padding:14px 16px 12px;border-radius:16px;background:#fff1d0;color:#33211a;font-size:19px;line-height:1.25;box-shadow:0 5px 0 #24150c}
 #tip-text{margin:0 0 8px;font-size:18px}
+#tip-skip{margin-left:auto}.in-training #speed{display:none}
 #tip-text b{font-weight:400;color:#c01f12}#tip-text>b{font-size:23px}
 #tip-text ul{margin:5px 0 7px;padding:0;list-style:none;font-size:17px;line-height:1.42}
 #tip-skip{min-height:44px;padding:0;background:none;color:#6b4a30;font-size:15px;text-decoration:underline}
@@ -437,12 +460,16 @@ let siegeRun = false;                 // true during a Siege run: relics count a
 const valueAt = (k, l, tl = S.tl) => {
   let v = UPGRADES[k].value(l) * (k === 'damage' || k === 'health' ? bonusAt(tl) : 1);
   if (siegeRun) {
-    if (k === 'damage') v *= 1 + relicPower('sun');
+    if (k === 'damage') v *= 1 + relicPower('sun') + relicPower('geode') / 2;
     if (k === 'health') v *= (1 + relicPower('heart')) * (1 + power('stone') * .25);
     if (k === 'damage') v *= 1 + power('heavy') * .2;
     if (k === 'speed') v *= 1 + power('quick') * .15;
     if (k === 'bounty') v += power('gold') * .3;
     if (k === 'frost') v = Math.min(.75, v + relicPower('eye'));
+    if (k === 'speed') v *= 1 + relicPower('scarab');
+    if (k === 'crit') v = Math.min(1, v + relicPower('geode'));
+    if (k === 'thorns') v += relicPower('thorn');
+    if (k === 'repair') v += relicPower('leaf') * stat('health');
   }
   return v;
 };
@@ -466,7 +493,7 @@ let cleared = 0;                      // highest level beaten, saved on this pho
 try { cleared = Math.min(CFG.levels, +localStorage.getItem(CLEARED) || 0); } catch {}
 const newest = () => Math.min(CFG.levels, cleared + 1);
 let chosen = newest();                // the level picked on the home screen
-const newBattle = () => ({ siege: siegeRun, dust: 0, powers: {}, picks: 0, pickIn: 0, offer: null, rerolled: false, guardIn: 0, guardPop: 0, booms: [], stood: false, bestBefore: siegeRun ? siege.best : 0, level: chosen, wave: 0, left: 0, won: false, coins: 0, found: { rubies: 0, emeralds: 0, sapphires: 0, gems: 0 }, base: { ...perm }, tl: towerLevel(), hp: valueAt('health', perm.health, towerLevel()), time: 0, kills: 0, over: false, lv: Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0])) });
+const newBattle = () => ({ siege: siegeRun, gear: siegeRun ? S.gear : null, dust: 0, powers: {}, picks: 0, pickIn: 0, offer: null, rerolled: false, guardIn: 0, guardPop: 0, booms: [], stood: false, bestBefore: siegeRun ? siege.best : 0, level: chosen, wave: 0, left: 0, won: false, coins: 0, found: { rubies: 0, emeralds: 0, sapphires: 0, gems: 0 }, base: { ...perm }, tl: towerLevel(), hp: valueAt('health', perm.health, towerLevel()), time: 0, kills: 0, over: false, lv: Object.fromEntries(Object.keys(UPGRADES).map(k => [k, 0])) });
 let S = newBattle();
 
 function buy(k) {
@@ -636,6 +663,7 @@ function bossPower(b, dt) {
 }
 
 function runWaves(dt) {
+  if (S.training) return trainWaves(dt);
   if (siegeRun) return siegeWaves(dt);
   if (waveBreak > 0) {
     waveBreak -= dt;
@@ -655,6 +683,7 @@ function runWaves(dt) {
 }
 
 function winLevel() {
+  if (S.training) return winTraining();
   S.over = S.won = true; track('win');
   const first = S.level > cleared, prize = bossPrize(S.level, first);
   for (const k of SAVED) { S.found[k] += prize[k]; wallet[k] += prize[k]; }
@@ -690,6 +719,7 @@ function hurtEnemy(e, amount) {
   }
   if (e.boss && siegeRun) { boss = null; S.picks++; S.pickIn = 1; e.pays = 12; burst(e.x, e.y, e.color, 60); }
   else if (e.boss) { S.kills++; winLevel(); return; }
+  if (siegeRun) relicKill(e);
   let pay = e.pays;
   if (e.loot === 'coins') {
     // Coin bonus: +10% means a 10% chance of an extra coin for each coin paid.
@@ -715,7 +745,7 @@ function update(dt) {
   S.time += dt;
   runWaves(dt);
   if (boss) bossPower(boss, dt);
-  if (siegeRun) { siegeUpkeep(dt); powerTick(dt); }
+  if (siegeRun) { siegeUpkeep(dt); relicTick(dt); powerTick(dt); }
 
   const slow = 1 - stat('frost');
   for (const e of enemies) {
@@ -729,11 +759,11 @@ function update(dt) {
     e.flash = Math.max(0, e.flash - dt * 7);
     e.lunge = Math.max(0, e.lunge - dt * 5);
     if (d <= reach + 1) {               // touching the tower: keep hitting it
-      e.hitTimer -= dt;
+      if (!(e.frozen > 0)) e.hitTimer -= dt;
       if (e.hitTimer <= 0) {
         e.hitTimer += CFG.enemyHitDelay; e.lunge = 1; tower.hurt = 1; sfx('hurt');
         if (!siegeRun || !blocked()) S.hp -= e.damage * (S.rage ?? 1) * (1 - stat('armor'));
-        if (level('thorns')) hurtEnemy(e, stat('damage') * stat('thorns'));
+        if (stat('thorns')) hurtEnemy(e, stat('damage') * stat('thorns'));
       }
     }
   }
@@ -778,8 +808,8 @@ function update(dt) {
       s.done = true;
       e.incoming -= s.dmg;
       if (s.crit) floats.push({ x: e.x, y: e.y - 16, text: fmt(s.dmg) + '!', life: 1 });
-      hurtEnemy(e, s.dmg * (e.boss && siegeRun ? 1 + power('hunter') * .5 : 1));
-      if (siegeRun) powerHit(s, e);
+      hurtEnemy(e, s.dmg * (e.boss && siegeRun ? 1 + power('hunter') * .5 + relicPower('fang') : 1));
+      if (siegeRun) { relicHit(s, e); powerHit(s, e); }
     } else { s.x += dx / d * step; s.y += dy / d * step; }
   }
   if (S.won) enemies = [];
@@ -1067,6 +1097,8 @@ function drawMob(e) {
   if (e.glow) { ctx.strokeStyle = `rgba(110,255,170,${e.glow * .8})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(e.x, e.y, 75 * (1 - e.glow * .7), 0, TAU); ctx.stroke(); }
   ctx.globalAlpha = e.hidden ? .33 : 1;
   drawEnemy(e);
+  if (e.venom > 0) { ctx.globalAlpha = .4; disc(e.x, e.y, e.r * 1.05, '#8fce3a'); ctx.globalAlpha = 1; }
+  if (e.frozen > 0) { ctx.globalAlpha = .72; ctx.save(); ctx.translate(e.x, e.y); shape('#bfe9ff', '#4a9fd0', 2, [[-e.r * 1.15, e.r * .95], [-e.r * 1.2, -e.r * .5], [-e.r * .4, -e.r * 1.3], [e.r * .6, -e.r * 1.2], [e.r * 1.2, -e.r * .3], [e.r * 1.1, e.r * .95]]); ctx.restore(); ctx.globalAlpha = 1; }
   if (e.chill > 0) { ctx.globalAlpha = .38; disc(e.x, e.y, e.r * 1.05, '#8fd8ff'); ctx.globalAlpha = e.hidden ? .33 : 1; }
   const r = e.r, edge = '#33211a', w = Math.max(1.4, r * .11);
   ctx.save(); ctx.translate(e.x, e.y); ctx.lineCap = ctx.lineJoin = 'round';
@@ -1188,7 +1220,7 @@ function draw() {
   drawRing();
   enemies.sort((a, b) => a.y - b.y).forEach(drawMob);
   drawTower(S.tl, owned.skin);
-  drawPowers();
+  drawGear(); drawPowers();
   if (wavePulse > 0) {
     ctx.strokeStyle = `rgba(255,255,255,${wavePulse})`; ctx.lineWidth = 3 + 11 * wavePulse;
     ctx.beginPath(); ctx.arc(0, 0, 24 + (stat('range') - 24) * (1 - wavePulse), 0, TAU); ctx.stroke();
@@ -1250,10 +1282,10 @@ function refreshPerm() {
 
 function refresh() {
   if (screen_ === 'perm') return refreshPerm();
-  document.body.classList.toggle('in-siege', siegeRun); setText($('quit'), siegeRun ? 'End run' : 'Quit to home');
+  document.body.classList.toggle('in-siege', siegeRun); document.body.classList.toggle('in-training', !!(S.training || S.practice)); setText($('quit'), siegeRun ? 'End run' : 'Quit to home');
   if (siegeRun) setText($('run-dust'), fmt(S.dust)); else fillRow('found', S.found);
   setText($('coins'), fmt(S.coins));
-  setText($('clock'), siegeRun ? 'Wave ' + Math.max(1, S.wave) : S.wave > CFG.waves ? 'Boss' : `Wave ${Math.max(1, S.wave)}/${CFG.waves}`);
+  setText($('clock'), S.training ? 'Training' : siegeRun ? 'Wave ' + Math.max(1, S.wave) : S.wave > CFG.waves ? 'Boss' : `Wave ${Math.max(1, S.wave)}/${CFG.waves}`);
   $('boss').hidden = !boss || S.over;
   if (boss) { setText($('boss-name'), boss.name); $('boss-fill').style.width = Math.max(0, boss.hp / boss.maxHp * 100) + '%'; }
   for (const c of cards) {
@@ -1496,11 +1528,7 @@ function greet() {                    // at most one pop-up at a time, only on a
   if (screen_ !== 'home' || tip || !$('pop').hidden || !$('help').hidden || !$('ad').hidden || !$('over').hidden && !S.won) return;
   if (back) { back = false; if (cleared && afkHours() >= 1) return openAfk(); }
   if (openChest()) return;
-  if (siegeOpen() && !siege.told && !siege.seen) {
-    siege.told = true; saveSiege();
-    return popup('The Siege is open!', `<div class="hero small">${HERO}</div><p>Fight endless waves under the blood moon, collect relics and climb the league.</p>`, [['Take me there', () => show('siege')], ['Later']]);
-  }
-  if (cleared >= 1 && lesson >= 5 && !owned.offered && !owned.starter) {
+  if (cleared >= 1 && lesson >= DONE && !owned.offered && !owned.starter) {
     owned.offered = true; saveOwned();
     popup('Starter pack', `<p>A one-time head start for new players.</p>${bigPrize(STARTER)}`, [['$1.99', () => buyReal('starter')], ['Maybe later']]);
   }
@@ -1538,55 +1566,149 @@ Object.assign(CREATURES, {
 });
 const LORD = { name: 'Siege Lord', loot: 'coins', power: 'lord', hp: 1.5 };
 
-// ---- Relics
+// ---- Relics: five slots with three kinds each, and the Crown on top
 const RARITY = [
   { name: 'Grey', color: '#8d949b' }, { name: 'Green', color: '#35a847' }, { name: 'Blue', color: '#2f77ea' },
   { name: 'Purple', color: '#9046d6' }, { name: 'Legendary', color: '#f0a010' }, { name: 'Mythic', color: '#e8332a' }
 ];
-const RELICS = {
-  sun: { name: 'Sun Idol', from: 'Desert', power: [.05, .12, .25, .5, .9, 1.5], text: v => `+${pct(v)} damage`, art: ['M24 4L28 13L37 9L34 18L44 22L35 27L40 36L30 34L27 44L22 35L13 39L16 30L5 27L14 22L8 13L18 15z', '#ffc62e', '#8a5a08'], mark: 'M24 17A7 7 0 1 1 23.900 17z' },
-  heart: { name: 'Heartwood', from: 'Forest', power: [.05, .12, .25, .5, .9, 1.5], text: v => `+${pct(v)} health`, art: ['M24 43C8 32 5 23 7 15C9 7 19 5 24 13C29 5 39 7 41 15C43 23 40 32 24 43z', '#5fbf4a', '#24561a'], mark: 'M24 18V36M24 25L17 20M24 29L31 23' },
-  eye: { name: 'Frozen Eye', from: 'Frostlands', power: [.02, .04, .07, .12, .18, .25], text: v => `Slows mobs by ${+(v * 100).toFixed(1)}%`, art: ['M3 24C12 9 36 9 45 24C36 39 12 39 3 24z', '#bfe9ff', '#235a86'], mark: 'M24 15A9 9 0 1 1 23.900 15zM24 20V28' },
-  prism: { name: 'Prism', from: 'Crystal Cave', power: [.1, .25, .5, 1, 1.8, 3], text: v => `+${pct(v)} critical damage`, art: ['M24 3L40 16L34 42H14L8 16z', '#d48bff', '#4a1c78'], mark: 'M8 16H40M24 3L18 16L24 42L30 16z' },
-  ember: { name: 'Ember Core', from: 'Volcano', power: [.1, .22, .45, .8, 1.3, 2], text: v => `Burns nearby mobs, ${pct(v)} damage a second`, art: ['M24 3C27 13 39 17 38 30C37 39 31 45 24 45C17 45 10 39 10 30C10 23 15 21 16 13C20 15 21 18 21 21C24 17 25 10 24 3z', '#ff6a1c', '#7a1f10'], mark: 'M24 27C29 31 29 39 24 41C19 39 19 32 24 27z' },
-  crown: { name: "Warlord's Crown", from: 'League prizes only', power: [.05, .12, .25, .45, .7, 1], text: v => `Makes your other relics ${pct(v)} stronger`, art: ['M6 38L3 13L15 23L24 6L33 23L45 13L42 38z', '#ffd34d', '#7a4a06'], mark: 'M8 33H40M24 25V28' }
+const SLOTS = {                       // at: place around the tower, in % of the picture
+  crown: { name: 'Crown', at: [50, 11] }, desert: { name: 'Desert', at: [14, 32] }, forest: { name: 'Forest', at: [86, 32] },
+  frost: { name: 'Frost', at: [14, 72] }, crystal: { name: 'Crystal', at: [86, 72] }, volcano: { name: 'Volcano', at: [50, 89] }
 };
-const WORLD_RELICS = ['sun', 'heart', 'eye', 'prism', 'ember'], DUST_PER_RELIC = 10;
+// art: outline, color, edge, inner lines (and their color)
+const RELICS = {
+  crown: { slot: 'crown', name: "Warlord's Crown", power: [.05, .12, .25, .45, .7, 1], text: v => `Makes your other relics ${pct(v)} stronger`, art: ['M6 38L3 13L15 23L24 6L33 23L45 13L42 38z', '#ffd34d', '#7a4a06', 'M8 33H40M24 25V28'] },
+  sun: { slot: 'desert', name: 'Sun Idol', power: [.05, .12, .25, .5, .9, 1.5], text: v => `+${pct(v)} damage`, art: ['M24 4L28 13L37 9L34 18L44 22L35 27L40 36L30 34L27 44L22 35L13 39L16 30L5 27L14 22L8 13L18 15z', '#ffc62e', '#8a5a08', 'M24 17A7 7 0 1 1 23.900 17z'] },
+  scarab: { slot: 'desert', name: 'Golden Scarab', power: [.05, .11, .22, .42, .75, 1.2], text: v => `+${pct(v)} attack speed`, art: ['M24 9C34 9 38 19 38 27C38 38 32 44 24 44C16 44 10 38 10 27C10 19 14 9 24 9z', '#f08c1a', '#5e2c05', 'M11 21H37M24 21V43M18 10L13 3M30 10L35 3M10 28L3 26M38 28L45 26M12 36L5 41M36 36L43 41'] },
+  viper: { slot: 'desert', name: 'Viper Idol', power: [.08, .18, .38, .75, 1.3, 2.1], text: v => `Arrows poison mobs for ${pct(v)} extra damage`, art: ['M24 3C35 3 43 12 41 23C39 31 33 34 31 41C29 45 19 45 17 41C15 34 9 31 7 23C5 12 13 3 24 3z', '#8fce3a', '#2f4d0c', 'M13 18L20 23M35 18L28 23M20 33V39M28 33V39M24 8V15'] },
+  heart: { slot: 'forest', name: 'Heartwood', power: [.05, .12, .25, .5, .9, 1.5], text: v => `+${pct(v)} health`, art: ['M24 43C8 32 5 23 7 15C9 7 19 5 24 13C29 5 39 7 41 15C43 23 40 32 24 43z', '#5fbf4a', '#24561a', 'M24 18V36M24 25L17 20M24 29L31 23'] },
+  leaf: { slot: 'forest', name: 'Spirit Leaf', power: [.002, .004, .008, .014, .022, .034], text: v => `Heals ${+(v * 100).toFixed(1)}% of your health every second`, art: ['M24 46V41C7 36 5 19 24 3C43 19 41 36 24 41z', '#7fe3b0', '#14573c', 'M24 41V13M24 31L15 24M24 31L33 24M24 22L18 17M24 22L30 17'] },
+  thorn: { slot: 'forest', name: 'Thornroot', power: [.5, 1, 2, 3.5, 6, 10], text: v => `Mobs that hit you take ${pct(v)} of your damage`, art: ['M19 45L17 31L6 33L14 25L7 14L18 18L20 3L26 16L37 8L32 20L44 23L32 28L37 39L27 33L28 45z', '#a9824a', '#3a2410', 'M23 45L24 28L20 18M24 28L33 23'] },
+  eye: { slot: 'frost', name: 'Frozen Eye', power: [.02, .04, .07, .12, .18, .25], text: v => `Slows mobs in your ring by ${+(v * 100).toFixed(1)}%`, art: ['M3 24C12 9 36 9 45 24C36 39 12 39 3 24z', '#bfe9ff', '#235a86', 'M24 15A9 9 0 1 1 23.900 15zM24 20V28'] },
+  shard: { slot: 'frost', name: 'Ice Shard', power: [.015, .03, .055, .1, .15, .21], text: v => `Hits have a ${+(v * 100).toFixed(1)}% chance to freeze a mob`, art: ['M24 2L31 14L30 23L38 18L43 29L33 45H15L5 31L10 20L18 24L17 14z', '#6fd0ff', '#17507c', 'M24 2V28L15 45M24 28L33 45M10 20L16 34M38 18L32 34'] },
+  horn: { slot: 'frost', name: 'Blizzard Horn', power: [4, 8, 12, 17, 24, 32], text: v => `A gust pushes mobs back ${Math.round(v)}m every 6 seconds`, art: ['M4 17C15 17 27 13 35 4L45 23C35 23 25 31 18 42L8 37C13 31 12 25 4 23z', '#cfe0f2', '#34506e', 'M35 4C33 12 38 20 45 23M20 13L28 28M11 17L15 32'] },
+  prism: { slot: 'crystal', name: 'Prism', power: [.1, .25, .5, 1, 1.8, 3], text: v => `+${pct(v)} critical damage`, art: ['M24 3L40 16L34 42H14L8 16z', '#d48bff', '#4a1c78', 'M8 16H40M24 3L18 16L24 42L30 16z'] },
+  geode: { slot: 'crystal', name: 'Lucky Geode', power: [.04, .09, .16, .28, .42, .55], text: v => `+${+(v * 100).toFixed(1)}% critical chance and +${pct(v / 2)} damage`, art: ['M24 4L38 9L45 23L40 37L26 45L11 40L3 26L9 11z', '#8c74b8', '#33224f', 'M24 12L28 20L36 24L28 28L24 36L20 28L12 24L20 20z'] },
+  splinter: { slot: 'crystal', name: 'Splinter Star', power: [.1, .22, .45, .8, 1.3, 2], text: v => `Critical hits also hit nearby mobs for ${pct(v)} damage`, art: ['M24 3L29 18L44 10L33 24L45 36L28 31L22 45L19 30L4 34L14 23L5 11L19 17z', '#ff7fd0', '#7a1c58', 'M24 18V29M18 24H30'] },
+  ember: { slot: 'volcano', name: 'Ember Core', power: [.1, .22, .45, .8, 1.3, 2], text: v => `Burns nearby mobs for ${pct(v)} damage a second`, art: ['M24 3C27 13 39 17 38 30C37 39 31 45 24 45C17 45 10 39 10 30C10 23 15 21 16 13C20 15 21 18 21 21C24 17 25 10 24 3z', '#ff6a1c', '#7a1f10', 'M24 27C29 31 29 39 24 41C19 39 19 32 24 27z'] },
+  magma: { slot: 'volcano', name: 'Magma Heart', power: [.15, .3, .6, 1.1, 1.8, 2.8], text: v => `Beaten mobs explode for ${pct(v)} damage`, art: ['M14 6L33 4L44 18L42 34L29 45L12 42L3 28L6 13z', '#5a3b40', '#1f1216', 'M14 12L22 20L17 29L26 35L23 43M22 20L33 15L39 22M26 35L36 31', '#ff9a2e'] },
+  fang: { slot: 'volcano', name: 'Dragon Fang', power: [.2, .45, .9, 1.7, 3, 5], text: v => `+${pct(v)} damage to bosses`, art: ['M11 5C20 2 33 3 38 8C39 23 34 37 22 46C23 34 19 20 11 5z', '#fff0d0', '#7a3a10', 'M14 11C22 13 31 14 38 14M25 19C27 26 27 32 25 38'] }
+};
+const KINDS_OF = Object.fromEntries(Object.keys(SLOTS).map(s => [s, Object.keys(RELICS).filter(id => RELICS[id].slot === s)]));
+const WORLD_RELICS = Object.keys(RELICS).filter(id => id !== 'crown'), DUST_PER_RELIC = 10;
 const DUST = { text: '#fff1b0' };
 const DUST_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1L15 9L23 12L15 15L12 23L9 15L1 12L9 9z" fill="#ffe27a" stroke="#5a3a08" stroke-width="1.800" stroke-linejoin="round"/><path d="M12 7L13.500 10.500L17 12L13.500 13.500L12 17L10.500 13.500L7 12L10.500 10.500z" fill="#fff"/></svg>';
 function relicSvg(id, rarity) {       // rarity -1 means not found yet
   const a = RELICS[id].art, off = rarity < 0;
-  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${a[0]}" fill="${off ? '#b9a88a' : a[1]}" stroke="${off ? '#8a7a60' : a[2]}" stroke-width="3" stroke-linejoin="round"/><path d="${RELICS[id].mark}" fill="${off ? 'none' : 'rgba(255,255,255,.55)'}" stroke="${off ? '#8a7a60' : a[2]}" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+  return `<svg viewBox="0 0 48 48" aria-hidden="true"><path d="${a[0]}" fill="${off ? '#b9a88a' : a[1]}" stroke="${off ? '#8a7a60' : a[2]}" stroke-width="3" stroke-linejoin="round"/><path d="${a[3]}" fill="${off || a[4] ? 'none' : /z$/.test(a[3]) ? 'rgba(255,255,255,.55)' : 'none'}" stroke="${off ? '#8a7a60' : a[4] || a[2]}" stroke-width="2.400" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
 }
 
 // ---- Saved Siege progress
 const SIEGE_KEY = 'tower-siege';
-const siege = { dust: 0, best: 0, milestone: 0, day: 0, used: 0, adRuns: 0, gemRuns: 0, skip: true, seen: false, relics: {}, league: { rank: 0, week: 0, score: 0 }, ...store(SIEGE_KEY) };
+const siege = { dust: 0, best: 0, milestone: 0, day: 0, used: 0, adRuns: 0, gemRuns: 0, skip: true, seen: false, relics: {}, worn: {}, league: { rank: 0, week: 0, score: 0 }, ...store(SIEGE_KEY) };
 for (const id in RELICS) siege.relics[id] = Object.assign([0, 0, 0, 0, 0, 0], siege.relics[id]);
 function saveSiege() { store(SIEGE_KEY, siege); }
-const siegeOpen = () => cleared >= SIEGE.opens - 1 || owned.test;
+const siegeOpen = () => cleared >= SIEGE.opens || siege.seen || owned.test;      // opens after beating level 10
 const relicRank = id => { for (let i = 5; i >= 0; i--) if (siege.relics[id][i]) return i; return -1; };
-function relicPower(id) {             // the best relic of each type always counts
-  const r = relicRank(id);
-  if (r < 0) return 0;
-  return RELICS[id].power[r] * (id === 'crown' ? 1 : 1 + relicPower('crown'));
+// Each slot holds one kind of relic. The best copy you have of it is the one on the tower.
+function autoWear() { for (const s in SLOTS) if (!siege.worn[s]) { const best = KINDS_OF[s].filter(id => relicRank(id) >= 0).sort((a, b) => relicRank(b) - relicRank(a))[0]; if (best) siege.worn[s] = best; } }
+autoWear();
+// A run keeps the relics it started with, so they can't be swapped halfway.
+const gear = () => siegeRun ? S.gear : myGear();
+const myGear = () => Object.fromEntries(Object.entries(siege.worn).map(([s, id]) => [s, [id, relicRank(id)]]));
+const crownBoost = g => g.crown ? 1 + RELICS.crown.power[g.crown[1]] : 1;
+function relicPower(id) {
+  const g = gear(), w = g?.[RELICS[id].slot];
+  return w && w[0] === id ? RELICS[id].power[w[1]] * (id === 'crown' ? 1 : crownBoost(g)) : 0;
 }
 function makeRelics(n) {              // 10 dust makes one random grey relic
   const made = {};
-  for (; n > 0 && siege.dust >= DUST_PER_RELIC; n--) { siege.dust -= DUST_PER_RELIC; const id = WORLD_RELICS[Math.floor(Math.random() * 5)]; siege.relics[id][0]++; made[id] = (made[id] || 0) + 1; }
-  saveSiege();
+  if (siege.gift === 1) {               // the first three fit the same slot, so they can be merged right away
+    siege.gift = 2;
+    for (const id of KINDS_OF.desert) if (siege.dust >= DUST_PER_RELIC) { siege.dust -= DUST_PER_RELIC; siege.relics[id][0]++; made[id] = 1; n--; }
+  }
+  for (; n > 0 && siege.dust >= DUST_PER_RELIC; n--) { siege.dust -= DUST_PER_RELIC; const id = WORLD_RELICS[Math.floor(Math.random() * WORLD_RELICS.length)]; siege.relics[id][0]++; made[id] = (made[id] || 0) + 1; }
+  autoWear(); saveSiege();
   return made;
 }
-const mergesReady = () => Object.values(siege.relics).some(c => c.slice(0, 5).some(n => n >= 3));
-function mergeAll() {                 // three of the same become one of the next rarity
-  const up = [];
-  for (const id in siege.relics) {
-    const c = siege.relics[id], before = relicRank(id);
-    for (let i = 0; i < 5; i++) { const k = Math.floor(c[i] / 3); c[i] -= k * 3; c[i + 1] += k; }
-    if (relicRank(id) > before) up.push(id);
-  }
+// ---- Merging: three from the same slot and of the same color. The first one decides what you get.
+const slotCount = (s, k) => KINDS_OF[s].reduce((n, id) => n + siege.relics[id][k], 0);
+const mergesReady = () => Object.keys(SLOTS).some(s => [0, 1, 2, 3, 4].some(k => slotCount(s, k) >= 3));
+function bag() {                      // every relic as its own item, the best first
+  const list = [];
+  for (const id in RELICS) siege.relics[id].forEach((n, k) => { for (let i = 0; i < n; i++) list.push({ key: id + '-' + k + '-' + i, id, k, slot: RELICS[id].slot, worn: i === 0 && siege.worn[RELICS[id].slot] === id && relicRank(id) === k }); });
+  const order = Object.keys(SLOTS);
+  return list.sort((a, b) => b.k - a.k || order.indexOf(a.slot) - order.indexOf(b.slot) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
+}
+function mergeThree(base, mats) {
+  for (const m of [base, ...mats]) siege.relics[m.id][m.k]--;
+  siege.relics[base.id][base.k + 1]++;
   saveSiege();
-  return up;
+}
+function quickMerge(dry) {            // turns spare greys into greens, keeping the kind there is most of
+  let made = 0;
+  for (const s in SLOTS) {
+    let spare = bag().filter(m => m.slot === s && m.k === 0 && !m.worn);
+    const many = id => spare.filter(m => m.id === id).length;
+    while (spare.length >= 3) {
+      spare.sort((a, b) => many(b.id) - many(a.id) || (a.id < b.id ? -1 : 1));
+      const base = spare[0], mats = spare.slice(-2);
+      if (!dry) mergeThree(base, mats);
+      spare = spare.filter(m => m !== base && !mats.includes(m)); made++;
+    }
+  }
+  return made;
+}
+
+// ---- What relics do in battle
+function drain(e, amount, color, dt) { // damage over time: burning and poison
+  e.hp -= amount;
+  if (Math.random() < dt * 5) bits.push({ x: e.x, y: e.y - e.r * .5, vx: rand(-14, 14), vy: rand(-46, -20), r: rand(2, 3.5), life: .9, color });
+  if (e.hp <= 0) { e.hp = .0001; const g = e.guard; e.guard = 0; hurtEnemy(e, 1); e.guard = g; }
+}
+function boom(x, y, r, amount, not) {
+  S.booms.push({ x, y, r, life: 1 });
+  for (const o of enemies) if (o !== not && !o.hidden && o.hp > 0 && Math.hypot(o.x - x, o.y - y) < r + o.r * .5) hurtEnemy(o, amount);
+}
+function relicHit(s, e) {
+  const venom = relicPower('viper'), ice = relicPower('shard'), star = relicPower('splinter');
+  if (venom) { e.venom = (e.venom || 0) + s.dmg * venom; e.venomRate = Math.max(e.venomRate || 0, e.venom / 2); }
+  if (ice && !e.dust && !(e.thaw > 0) && Math.random() < ice) { e.frozen = e.boss ? .4 : 1.4; e.thaw = 4.4; burst(e.x, e.y, '#bfe9ff', 6); }
+  if (star && s.crit) boom(e.x, e.y, 58, s.dmg * star, e);
+}
+function relicKill(e) { const p = relicPower('magma'); if (p) { sfx('blast'); boom(e.x, e.y, 58, stat('damage') * p, e); } }
+function relicTick(dt) {
+  for (const e of enemies) {
+    if (e.frozen > 0) e.frozen -= dt;
+    if (e.thaw > 0) e.thaw -= dt;   // can't be frozen again right away
+    if (e.venom > 0 && e.hp > 0 && !(e.shield > 0)) { const n = Math.min(e.venom, e.venomRate * dt); e.venom -= n; if (e.venom <= 0) e.venomRate = 0; drain(e, n, '#8fce3a', dt); }
+  }
+  const gust = relicPower('horn');
+  if (gust && (S.gustIn = (S.gustIn ?? 6) - dt) <= 0) {
+    S.gustIn = 6; S.gust = 1;
+    for (const e of enemies) if (!e.dust && inRing(e)) e.push = gust * 6 * (e.boss ? .3 : 1);
+  }
+  if (S.gust > 0) S.gust -= dt * 1.8;
+}
+const relicPaths = {};
+function drawRelic(id, k, x, y, size) { // a relic on the canvas, glowing in the color of its rarity
+  const a = RELICS[id].art, p = relicPaths[id] ??= [new Path2D(a[0]), new Path2D(a[3])], c = RARITY[k].color, n = parseInt(c.slice(1), 16);
+  halo(x, y, size * 1.05, `${n >> 16},${n >> 8 & 255},${n & 255}`, .85);
+  ctx.save(); ctx.translate(x - size / 2, y - size / 2); ctx.scale(size / 48, size / 48); ctx.lineJoin = ctx.lineCap = 'round';
+  ctx.strokeStyle = '#fff'; ctx.lineWidth = 9; ctx.stroke(p[0]);
+  ctx.fillStyle = a[1]; ctx.fill(p[0]); ctx.strokeStyle = a[2]; ctx.lineWidth = 4; ctx.stroke(p[0]);
+  ctx.strokeStyle = a[4] || a[2]; ctx.lineWidth = 3; ctx.stroke(p[1]);
+  ctx.restore();
+}
+const GEAR_AT = { crown: -90, desert: -162, forest: -18, frost: 146, crystal: 34, volcano: 90 };
+function drawGear() {                 // the relics float around the tower during a run
+  if (!siegeRun || !S.gear) return;
+  const r = towerSize() + 7;
+  for (const s in S.gear) {
+    const a = GEAR_AT[s] * TAU / 360, up = s === 'crown', [id, k] = S.gear[s];
+    drawRelic(id, k, Math.cos(a) * r, Math.sin(a) * r * (up ? 1.12 : 1) + Math.sin(S.time * 2.4 + a * 3) * 1.3, up ? 23 : 19);
+  }
+  if (S.gust > 0) { ctx.strokeStyle = `rgba(215,238,255,${S.gust * .8})`; ctx.lineWidth = 9 * S.gust; ctx.beginPath(); ctx.arc(0, 0, towerSize() + (1 - S.gust) * stat('range'), 0, TAU); ctx.stroke(); }
 }
 
 // ---- Runs
@@ -1623,12 +1745,13 @@ function enterSiege() {
   openTab('attack'); show('battle'); openLoading('siege');
   sendStat('design', 'siege:start');
 }
-function addDust(n) { if (S.noDust && S.noDust === S.wave) return; siege.dust += n; S.dust += n; if (siege.run) siege.run.got = true; saveSiege(); }
+function addDust(n) { if (S.practice) { S.dust += n; return; } if (S.noDust && S.noDust === S.wave) return; siege.dust += n; S.dust += n; if (siege.run) siege.run.got = true; saveSiege(); }
 // A run is noted down at every wave, so closing the game never loses one.
-function noteRun(w) { siege.run = { wave: w, coins: S.coins, lv: { ...S.lv }, hp: S.hp, dust: S.dust, revived: S.revived, bestBefore: S.bestBefore, got: S.noDust === w, powers: { ...S.powers }, picks: S.picks, stood: S.stood }; }
+function noteRun(w) { siege.run = { wave: w, coins: S.coins, lv: { ...S.lv }, hp: S.hp, dust: S.dust, revived: S.revived, bestBefore: S.bestBefore, gear: S.gear, got: S.noDust === w, powers: { ...S.powers }, picks: S.picks, stood: S.stood }; }
 function continueSiege() {
   const run = siege.run;
   siegeRun = true; restart();
+  if (run.gear) S.gear = run.gear;
   Object.assign(S, { wave: run.wave - 1, coins: run.coins, lv: { ...S.lv, ...run.lv }, dust: run.dust, revived: run.revived, bestBefore: run.bestBefore, noDust: run.got ? run.wave : 0, powers: { ...run.powers }, picks: run.picks || 0, pickIn: .8, stood: !!run.stood });
   showHeld();
   S.hp = Math.max(1, Math.min(run.hp, stat('health')));
@@ -1637,6 +1760,7 @@ function continueSiege() {
 
 // ---- Waves
 function siegeWaves(dt) {
+  if (S.practice) return practiceWaves(dt);
   if (waveBreak > 0) {
     waveBreak -= dt;
     if (waveBreak > 0) return;
@@ -1691,7 +1815,7 @@ function moveDustling(e, dt, slow) {
   if (e.gone >= e.path) { e.hp = 0; floats.push({ x: e.x * .85, y: e.y * .85, text: 'Escaped!', life: 1.3 }); }
 }
 function siegeUpkeep(dt) {            // ghosts, bombers, shamans and the Ember Core
-  if (S.wave > 0 && S.time - (S.noted || 0) > 2) {
+  if (!S.practice && S.wave > 0 && S.time - (S.noted || 0) > 2) {
     S.noted = S.time;
     if (!siege.run) { noteRun(S.wave); siege.run.got = true; }
     siege.run.hp = S.hp; saveSiege();
@@ -1710,9 +1834,7 @@ function siegeUpkeep(dt) {            // ghosts, bombers, shamans and the Ember 
     }
     if (e.glow) e.glow = Math.max(0, e.glow - dt * 1.6);
     if (burn && !e.hidden && !e.dust && d < near && e.hp > 0 && !(e.shield > 0)) {
-      e.hp -= burn;
-      if (Math.random() < dt * 5) bits.push({ x: e.x, y: e.y - e.r * .5, vx: rand(-14, 14), vy: rand(-46, -20), r: rand(2, 3.5), life: .9, color: '#ff8a1c' });
-      if (e.hp <= 0) { e.hp = .0001; const g = e.guard; e.guard = 0; hurtEnemy(e, 1); e.guard = g; }
+      drain(e, burn, '#ff8a1c', dt);
     }
   }
 }
@@ -1750,12 +1872,14 @@ function makeBots(rank, week) {       // the same week and rank always give the 
     // 6 strong bots, 13 in the middle and 10 easy ones. Their final scores are fixed all week.
     const final = Math.max(2, Math.round(bar * (i < 6 ? 1.02 + r() * .28 : i < 19 ? .6 + r() * .36 : .28 + r() * .3)));
     const tries = 3 + Math.floor(r() * 4), when = .2 + r() * .72;
-    return { name: names[i], bot: true, final, runs: [[when, final], ...Array.from({ length: tries }, () => [r() * .95, Math.max(1, Math.round(final * (.5 + r() * .45)))])] };
+    const power = Math.min(5, Math.max(0, Math.floor(rank * .5 + (i < 6 ? 1 : i < 19 ? .4 : -.3) + r() * .9))), gear = {};
+    for (const s in SLOTS) if (s !== 'crown' || r() < .25 + rank * .1) gear[s] = [KINDS_OF[s][Math.floor(r() * KINDS_OF[s].length)], Math.max(0, power - (r() < .35 ? 1 : 0) - (s === 'crown' ? 1 : 0))];
+    return { name: names[i], bot: true, gear, tl: Math.min(10, 2 + rank + (i < 6 ? 1 : 0)), final, runs: [[when, final], ...Array.from({ length: tries }, () => [r() * .95, Math.max(1, Math.round(final * (.5 + r() * .45)))])] };
   });
 }
 const botScore = (b, part) => b.runs.reduce((m, [t, s]) => t <= part && s > m ? s : m, 0);
 function standings(part = weekPart(), league = siege.league) {
-  return [{ name: 'You', you: true, score: league.score }, ...makeBots(league.rank, league.week).map(b => ({ name: b.name, bot: true, score: botScore(b, part) }))].sort((a, b) => b.score - a.score || (b.you ? 1 : 0) - (a.you ? 1 : 0));
+  return [{ name: 'You', you: true, score: league.score }, ...makeBots(league.rank, league.week).map(b => ({ name: b.name, bot: true, gear: b.gear, tl: b.tl, score: botScore(b, part) }))].sort((a, b) => b.score - a.score || (b.you ? 1 : 0) - (a.you ? 1 : 0));
 }
 let weekNews = null;
 function checkWeek() {                // closes last week: prizes, then up, down or stay
@@ -1764,7 +1888,7 @@ function checkWeek() {                // closes last week: prizes, then up, down
   if (l.week >= now) return;
   const place = standings(1).findIndex(p => p.you) + 1, tier = LEAGUES[l.rank].tier, from = l.rank, played = l.score > 0;
   let prize = null, gems = 0;
-  if (played && place <= MOVE_UP) { prize = PRIZES[tier][place === 1 ? 0 : 1]; siege.relics.crown[prize[1]] += prize[0]; l.rank = Math.min(LEAGUES.length - 1, l.rank + 1); }
+  if (played && place <= MOVE_UP) { prize = PRIZES[tier][place === 1 ? 0 : 1]; siege.relics.crown[prize[1]] += prize[0]; autoWear(); l.rank = Math.min(LEAGUES.length - 1, l.rank + 1); }
   else if (tier > 0 && place > GROUP - MOVE_DOWN) l.rank--;
   if (played) { gems = place <= MOVE_UP ? 10 : 5; wallet.gems += gems; saveWallet(); weekNews = { place, from, to: l.rank, prize, gems }; }
   l.week = now; l.score = 0;
@@ -1787,35 +1911,32 @@ const prizeText = ([n, i]) => `${n} ${RARITY[i].name.toLowerCase()} Crown${n > 1
 
 function drawSiege() {
   siegeDay(); checkWeek();
+  if (siegeView === 'tower') return drawTowerPage();
+  if (siegeView === 'merge') return drawMergePage();
   const run = nextRun(), from = siegeStart(), l = siege.league, L = LEAGUES[l.rank], table = standings(), me = table.findIndex(p => p.you), days = weekDaysLeft();
   const drop = L.tier > 0 ? GROUP - MOVE_DOWN : GROUP;
-  const line = (p, i) => `<li class="${p.you ? 'you' : ''} ${i < MOVE_UP ? 'up' : i >= drop ? 'down' : ''}"><b>${i + 1}</b><span>${p.bot ? BOT_ICON : ''}${p.name}${p.bot ? '<i>BOT</i>' : ''}</span><em>${p.score ? 'Wave ' + p.score : '–'}</em></li>`;
+  const line = (p, i) => `<li data-do="look" data-id="${p.you ? '' : p.name}" class="${p.you ? 'you' : ''} ${i < MOVE_UP ? 'up' : i >= drop ? 'down' : ''}"><b>${i + 1}</b><span>${p.bot ? BOT_ICON : ''}${p.name}${p.bot ? '<i>BOT</i>' : ''}</span><em>${p.score ? 'Wave ' + p.score : '–'}</em><svg viewBox="0 0 24 24" class="go" aria-hidden="true"><path d="M8 4L17 12L8 20" fill="none" stroke="currentColor" stroke-width="3.500"/></svg></li>`;
   const near = table.map((p, i) => [p, i]).filter(([, i]) => wholeGroup || i < 3 || Math.abs(i - me) <= 1 || i === MOVE_UP - 1);
   const rows = near.map(([p, i], k) => (k && i - near[k - 1][1] > 1 ? '<li class="gap">···</li>' : '') + line(p, i) + (i === MOVE_UP - 1 && l.rank < LEAGUES.length - 1 ? '<li class="mark">Top 7 move up</li>' : '')).join('');
-  const relic = id => {
-    const R = RELICS[id], k = relicRank(id), c = siege.relics[id], next = k < 0 ? 0 : k;
-    return `<div class="relic" ${k < 0 ? '' : chip(k)}><div class="gem">${relicSvg(id, k)}</div><p><b>${R.name}</b>${k < 0 ? `<small>${id === 'crown' ? 'Win it in the league' : R.from + ' relic, not found yet'}</small>` : `<small class="rare">${RARITY[k].name}</small>${R.text(relicPower(id))}`}</p><div class="pips">${RARITY.map((r, i) => `<span ${chip(i)} class="${c[i] ? 'has' : ''}" title="${r.name}">${c[i]}</span>`).join('')}</div></div>`;
-  };
   const n = Math.floor(siege.dust / DUST_PER_RELIC);
   $('siege').innerHTML = `<header><h1>Siege</h1><div class="loot money"><span>${DUST_SVG}${fmt(siege.dust)}</span><span>${iconSvg('gems')}${fmt(wallet.gems)}</span></div></header>
     <div class="hero">${HERO}<p>Best wave<b>${siege.best || '–'}</b></p><button data-do="how" aria-label="How the Siege works">?</button></div>
     <button class="wide big-run" data-do="run" ${!siege.run && (run.type === 'none' || run.type === 'gems' && wallet.gems < run.cost) ? 'disabled' : ''}>${siege.run ? 'Continue run, wave ' + siege.run.wave : `${run.type === 'ad' && !owned.adfree ? '<svg viewBox="0 0 24 24"><use href="#i-ad"/></svg>' : ''}${run.label}${run.type === 'gems' ? iconSvg('gems') + run.cost : ''}`}</button>
     <p class="note runs">${run.note}</p>
     ${siege.best >= 20 && !siege.run ? `<button class="skip" data-do="skip" aria-pressed="${siege.skip}"><i></i>Skip to wave ${Math.floor(siege.best / 2)}, with the coins, dust and powers from the waves before</button>` : ''}
+    <h2>Relics<small>Only work in the Siege</small></h2>
+    <div class="doors"><button data-do="tower">${towerIcon()}<b>Your tower</b><small>${Object.keys(siege.worn).length} of 6 slots filled</small></button><button data-do="merge"><span class="trio">${['sun', 'ember', 'prism'].map(id => relicSvg(id, 0)).join('')}</span><b>Merge</b><small>${mergesReady() ? 'Ready to merge!' : 'Turn 3 relics into 1'}</small>${mergesReady() ? '<i class="dot"></i>' : ''}</button></div>
+    <div class="row forge">${DUST_SVG}<p><b>${siege.dust} / ${DUST_PER_RELIC} dust</b>${DUST_PER_RELIC} dust makes a random grey relic</p><button data-do="make" ${n ? '' : 'disabled'}>${n > 1 ? 'Make ' + Math.min(n, 10) : 'Make'}</button></div>
     <h2>League<small>${days ? days + (days > 1 ? ' days left' : ' day left') : 'Ends tonight'}</small></h2>
     <div class="league"><div class="rank">${badge(l.rank)}<p><b>${L.name}</b>1 player, ${GROUP - 1} practice bots</p></div>
       <ol>${rows}</ol><button class="more" data-do="group">${wholeGroup ? 'Show less' : 'Show all 30'}</button>
       <p class="prizes-line">1st: ${prizeText(PRIZES[L.tier][0])}. Top 7: ${prizeText(PRIZES[L.tier][1])}.${L.tier ? ' Last 5 move down.' : ''}</p></div>
-    <h2>Relics<small>Only work in the Siege</small></h2>
-    <div class="row forge">${DUST_SVG}<p><b>${siege.dust} / ${DUST_PER_RELIC} dust</b>${DUST_PER_RELIC} dust makes a random grey relic</p><button data-do="make" ${n ? '' : 'disabled'}>${n > 1 ? 'Make ' + Math.min(n, 10) : 'Make'}</button></div>
-    <div class="relics">${Object.keys(RELICS).map(relic).join('')}</div>
-    <button class="wide" data-do="merge" ${mergesReady() ? '' : 'disabled'}>${mergesReady() ? 'Merge all' : '3 of a kind to merge'}</button>
-    ${owned.test ? '<h2>Test tools</h2><div class="pair"><button class="wide" data-do="t-dust">+100 dust</button><button class="wide" data-do="t-crown">+3 Crowns</button><button class="wide" data-do="t-week">End week</button></div>' : ''}`;
+    ${owned.test ? '<h2>Test tools</h2><div class="pair"><button class="wide" data-do="t-dust">+100 dust</button><button class="wide" data-do="t-crown">+3 Crowns</button><button class="wide" data-do="t-week">End week</button><button class="wide" data-do="t-all">1 of each Mythic</button><button class="wide" data-do="t-mix">30 random relics</button><button class="wide" data-do="t-tour">Siege tutorial</button></div>' : ''}`;
 }
 function howSiege() {
-  popup('How the Siege works', `<ul class="how"><li>Waves never stop. See how far you get!</li><li><b>Dustlings</b> are glowing stone creatures that run across your ring. Kill them before they escape to get relic dust. <b>Tap one</b> to make your tower aim at it.</li><li>Beat a boss to <b>pick a power</b> for the rest of the run.</li><li>10 dust makes a random grey relic. Merge 3 of the same into a better one.</li><li>Your best wave each week counts in the league. The top 7 move up and win Crowns.</li></ul>`, [['Got it']]);
+  popup('How the Siege works', `<ul class="how"><li>Waves never stop. See how far you get!</li><li><b>Dustlings</b> are glowing stone creatures that run across your ring. Kill them before they escape to get relic dust. <b>Tap one</b> to make your tower aim at it.</li><li>Beat a boss to <b>pick a power</b> for the rest of the run.</li><li>10 dust makes a random grey relic. Merge 3 from the same slot and color into a better one.</li><li>Your tower has 6 relic slots. Try different relics to find the best mix.</li><li>Your best wave each week counts in the league. The top 7 move up and win Crowns. Tap anyone in the league to see their relics.</li></ul>`, [['Got it'], ['Show me around', () => siegeTourAgain(false)]]);
 }
-function siegeAction(act) {
+function siegeAction(act, id) {
   if (act === 'run') startSiege();
   if (act === 'how') howSiege();
   if (act === 'skip') { siege.skip = !siege.skip; saveSiege(); }
@@ -1825,19 +1946,24 @@ function siegeAction(act) {
     sfx('level');
     popup(Object.values(made).reduce((a, b) => a + b, 0) > 1 ? 'New relics!' : 'New relic!', `<div class="found">${Object.entries(made).map(([id, n]) => `<div class="relic" ${chip(0)}><div class="gem">${relicSvg(id, 0)}</div><b>${RELICS[id].name}</b><small>${n > 1 ? n + ' grey' : 'Grey'}</small></div>`).join('')}</div>`, [['Great']]);
   }
-  if (act === 'merge') {
-    const up = mergeAll();
-    sfx('level');
-    if (up.length) popup('Relics upgraded!', `<div class="found">${up.map(id => `<div class="relic" ${chip(relicRank(id))}><div class="gem">${relicSvg(id, relicRank(id))}</div><b>${RELICS[id].name}</b><small>${RARITY[relicRank(id)].name}</small></div>`).join('')}</div>`, [['Great']]);
-    else toast('Merged!');
-  }
+  if (act === 'tower' || act === 'merge' || act === 'back') { siegeView = act === 'back' ? 'main' : act; altar = []; drawPage(); $('siege').scrollTop = 0; return; }
+  if (act === 'look') return id ? lookAt(id) : siegeAction('tower');
+  if (act === 'slot') slotOpen = id;
+  if (act === 'wear') { siege.worn[RELICS[id].slot] = id; saveSiege(); sfx('level'); }
+  if (act === 'pick') { pickForMerge(id); $('siege').scrollTop = 0; }
+  if (act === 'filter') bagFilter = id;
+  if (act === 'fuse') return fuse();
+  if (act === 'quick') { const n = quickMerge(); altar = []; autoWear(); saveSiege(); sfx('level'); toast(`Made ${n} green relic${n > 1 ? 's' : ''}`); }
+  if (act === 't-all') { for (const k in RELICS) siege.relics[k][5]++; autoWear(); saveSiege(); }
+  if (act === 't-mix') { for (let i = 0; i < 30; i++) siege.relics[pick2(WORLD_RELICS)][pick2([0, 0, 0, 1, 1, 2, 3])]++; autoWear(); saveSiege(); }
+  if (act === 't-tour') return siegeTourAgain(true);
   if (act === 't-dust') { siege.dust += 100; saveSiege(); }
-  if (act === 't-crown') { siege.relics.crown[0] += 3; saveSiege(); }
+  if (act === 't-crown') { siege.relics.crown[0] += 3; autoWear(); saveSiege(); }
   if (act === 't-week') { if (!siege.league.score) toast('Play a run first, then end the week'); else { siege.league.week--; checkWeek(); } }
   drawPage(); weekResult();
 }
 function weekResult() {
-  if (!weekNews || !$('pop').hidden) return;
+  if (siegeView !== 'main' || !weekNews || !$('pop').hidden) return;
   const w = weekNews, up = w.to > w.from, down = w.to < w.from; weekNews = null;
   popup(up ? 'You moved up!' : down ? 'You moved down' : 'League week over', `<div class="ranks">${badge(w.from, 64)}${w.to !== w.from ? `<svg viewBox="0 0 24 24" width="26"><path d="M7 3L18 12L7 21z" fill="#8a5a2b"/></svg>${badge(w.to, 84)}` : ''}</div>
     <p>You finished <b>${ordinal(w.place)}</b> in ${LEAGUES[w.from].name}.${w.to !== w.from ? ` You're now in <b>${LEAGUES[w.to].name}</b>.` : ''}</p>
@@ -1845,6 +1971,93 @@ function weekResult() {
   sfx(up ? 'level' : 'prize');
 }
 
+
+// ---- Your tower: six slots, each takes only its own kind of relic
+let siegeView = 'main', slotOpen = 'desert', altar = [], bagFilter = 'all';
+const towerIcon = () => '<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M9 44V17H7V7H14V11H20V7H28V11H34V7H41V17H39V44z" fill="#a89f92" stroke="#33211a" stroke-width="3" stroke-linejoin="round"/><path d="M19 44V33A5 5 0 0 1 29 33V44z" fill="#33211a"/><circle cx="24" cy="21" r="5" fill="#ff6a1c" stroke="#33211a" stroke-width="2.500"/></svg>';
+const BACK = '<button class="back" data-do="back" aria-label="Back"><svg viewBox="0 0 24 24"><path d="M15 4L7 12L15 20" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>';
+// The tower with its relics around it. Buttons for your own, just pictures for others.
+function stage(g, tl, skin, mine) {
+  return `<div class="stage"><canvas data-gear='${JSON.stringify(g)}' data-tl="${tl}" data-skin="${skin}"></canvas>${Object.entries(SLOTS).map(([s, S_]) => {
+    const w = g[s], inner = w ? relicSvg(...w) : relicSvg(KINDS_OF[s][0], -1), look = `class="slot ${w ? '' : 'none'} ${mine && slotOpen === s ? 'on' : ''}" style="left:${S_.at[0]}%;top:${S_.at[1]}%;${w ? '--r:' + RARITY[w[1]].color : ''}"`;
+    return mine ? `<button ${look} data-do="slot" data-id="${s}" aria-label="${S_.name} slot">${inner}<span>${S_.name}</span></button>` : `<div ${look}>${inner}<span>${S_.name}</span></div>`;
+  }).join('')}</div>`;
+}
+function drawStages() {               // paints the towers on the page, every frame
+  for (const c of document.querySelectorAll('.stage canvas')) {
+    const dpr = Math.min(devicePixelRatio || 1, 2), w = c.clientWidth, h = c.clientHeight, main = ctx, g = JSON.parse(c.dataset.gear);
+    if (!w) continue;
+    if (c.width !== Math.round(w * dpr)) { c.width = Math.round(w * dpr); c.height = Math.round(h * dpr); }
+    ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, w, h);
+    const x = w / 2, y = h * .52;
+    halo(x, y, w * .42, '255,120,90', .3);
+    for (const s in g) {              // a beam of light from each relic to the tower
+      const X = SLOTS[s].at[0] / 100 * w, Y = SLOTS[s].at[1] / 100 * h, color = RARITY[g[s][1]].color;
+      ctx.lineCap = 'round'; ctx.globalAlpha = .3; line(color, 11, [[X, Y], [x, y]]); ctx.globalAlpha = .9;
+      ctx.setLineDash([3, 13]); ctx.lineDashOffset = -S.time * 34; line('#fff', 3, [[X, Y], [x, y]]); ctx.setLineDash([]); ctx.globalAlpha = 1;
+    }
+    ctx.translate(x, y); ctx.scale(w / 178, w / 178);
+    tower.cooldown = tower.recoil = tower.hurt = 0; tower.angle = -Math.PI / 2 + Math.sin(S.time * .6) * .6;
+    drawTower(+c.dataset.tl, c.dataset.skin);
+    ctx = main;
+  }
+}
+const relicText = (id, k, g = myGear()) => RELICS[id].text(RELICS[id].power[k] * (id === 'crown' ? 1 : crownBoost(g)));
+function buildList(g) { return `<ul class="build">${Object.keys(SLOTS).filter(s => g[s]).map(s => `<li><span ${chip(g[s][1])}>${relicSvg(...g[s])}</span>${relicText(...g[s], g)}</li>`).join('')}</ul>`; }
+function drawTowerPage() {
+  const g = myGear(), s = slotOpen;
+  $('siege').innerHTML = `<header>${BACK}<h1>Your tower</h1><button class="to-merge" data-do="merge">Merge${mergesReady() ? '<i class="dot"></i>' : ''}</button></header>
+    ${stage(g, S.tl, owned.skin, true)}
+    <h2>${SLOTS[s].name} slot<small>${s === 'crown' ? 'Win Crowns in the league' : 'Holds 1 of 3 relics'}</small></h2>
+    <div class="kinds">${KINDS_OF[s].map(id => { const k = relicRank(id), on = siege.worn[s] === id; return `<div class="kind ${on ? 'on' : ''}" ${k < 0 ? '' : chip(k)}><div class="gem">${relicSvg(id, k)}</div><p><b>${RELICS[id].name}</b><small class="rare">${k < 0 ? 'Not found yet' : RARITY[k].name}</small>${relicText(id, Math.max(0, k), g)}</p>${on ? '<em>On tower</em>' : k < 0 ? '' : `<button data-do="wear" data-id="${id}">Equip</button>`}</div>`; }).join('')}</div>
+    ${Object.keys(g).length ? `<h2>Your mix</h2>${buildList(g)}` : ''}
+    ${siege.run ? '<p class="note">Changes count from your next run.</p>' : ''}`;
+}
+function lookAt(name) {               // a practice bot's tower
+  const table = standings(), i = table.findIndex(p => p.name === name), p = table[i];
+  if (!p) return;
+  popup(p.name, `<p class="who">${BOT_ICON}<i>BOT</i> ${ordinal(i + 1)} place, ${p.score ? 'wave ' + p.score : 'no run yet'}</p>${stage(p.gear, p.tl, '', false)}${buildList(p.gear)}`, [['Close']]);
+}
+
+// ---- Merge page: the first relic you pick is the one you keep, the other two are used up
+const tile = (m, more = '') => `<button class="tile ${more}" ${chip(m.k)} data-do="pick" data-id="${m.key}" aria-label="${RARITY[m.k].name} ${RELICS[m.id].name}">${relicSvg(m.id, m.k)}${m.worn ? '<i>On tower</i>' : ''}</button>`;
+const fits = m => altar.length < 3 && !altar.some(a => a.key === m.key) && (altar.length ? m.slot === altar[0].slot && m.k === altar[0].k && !m.worn : m.k < 5);
+function pickForMerge(key) {
+  const at = altar.findIndex(a => a.key === key);
+  if (at === 0) altar = []; else if (at > 0) altar.splice(at, 1);
+  else {
+    const m = bag().find(m => m.key === key);
+    if (!m) return;
+    if (fits(m)) altar.push(m);
+    else if (m.k > 4 && !altar.length) toast('Mythic is the best there is!');
+    else if (altar.length === 3) toast('All 3 places are full');
+    else if (m.worn) toast('This one is on your tower. Pick it first to upgrade it.');
+    else toast(`Pick ${RARITY[altar[0].k].name} ${SLOTS[altar[0].slot].name} relics`);
+  }
+  sfx('tap');
+}
+function drawMergePage() {
+  const all = bag(), base = altar[0], ready = altar.length === 3, quick = quickMerge(true);
+  const place = i => altar[i] ? tile(altar[i]) : `<div class="tile empty">${i ? '+' : '1st'}</div>`;
+  const can = m => slotCount(m.slot, m.k) >= 3 && m.k < 5;
+  const list = all.filter(m => bagFilter === 'all' || m.slot === bagFilter).sort((a, b) => base ? (fits(b) || altar.some(x => x.key === b.key)) - (fits(a) || altar.some(x => x.key === a.key)) : can(b) - can(a));
+  $('siege').innerHTML = `<header>${BACK}<h1>Merge</h1><button class="to-merge" data-do="tower">Your tower</button></header>
+    <div class="altar"><div class="spots"><div><small>Keep</small>${place(0)}</div><div><small>Use up</small><span>${place(1)}${place(2)}</span></div><svg viewBox="0 0 24 24" class="arrow"><path d="M3 9H12V4L21 12L12 20V15H3z" fill="#ffd75e"/></svg><div><small>You get</small>${base ? `<div class="tile result ${ready ? 'ready' : ''}" ${chip(base.k + 1)}>${relicSvg(base.id, base.k + 1)}</div>` : '<div class="tile empty">?</div>'}</div></div>
+      <p>${base ? `<b>${RARITY[base.k + 1].name} ${RELICS[base.id].name}</b>${relicText(base.id, base.k + 1)}` : 'Pick the relic you want to upgrade. Then pick 2 more from the same slot and color to use up.'}</p>
+      <button class="wide" data-do="fuse" ${ready ? '' : 'disabled'}>${ready ? 'Merge' : base ? `Pick ${3 - altar.length} more` : 'Merge'}</button></div>
+    <div class="tabs">${['all', ...Object.keys(SLOTS)].map(s => `<button data-do="filter" data-id="${s}" aria-pressed="${bagFilter === s}" aria-label="${s === 'all' ? 'All' : SLOTS[s].name}">${s === 'all' ? 'All' : relicSvg(KINDS_OF[s][0], 0)}</button>`).join('')}</div>
+    ${list.length ? `<div class="tiles">${list.map(m => tile(m, altar.some(a => a.key === m.key) ? 'picked' : base ? fits(m) ? 'fit' : 'dim' : can(m) ? 'fit' : '')).join('')}</div>` : `<p class="note">${all.length ? 'Nothing here yet.' : 'No relics yet. Catch Dustlings in the Siege to get relic dust.'}</p>`}
+    ${quick ? `<button class="wide quick" data-do="quick">Quick merge ${quick * 3} spare greys into ${quick} green${quick > 1 ? 's' : ''}</button><p class="note">Keeps the kind you have most of. Your tower's relics are never used up.</p>` : ''}`;
+}
+function fuse() {
+  if (altar.length < 3) return;
+  const [base, ...mats] = altar;
+  mergeThree(base, mats); altar = []; autoWear(); saveSiege(); sfx('level');
+  drawPage();
+  const k = base.k + 1, slot = SLOTS[base.slot].name, on = siege.worn[base.slot] === base.id;
+  const put = [`Put in ${slot} slot`, () => { siege.worn[base.slot] = base.id; saveSiege(); drawPage(); toast('On your tower!'); }];
+  popup(RARITY[k].name + ' relic!', `<div class="reveal" ${chip(k)}>${relicSvg(base.id, k)}</div><p><b>${RELICS[base.id].name}</b><br>${relicText(base.id, k)}</p>`, on ? [['Great']] : k > relicRank(siege.worn[base.slot]) ? [put, ['Keep in bag']] : [['Great'], put]);
+}
 // ---------- Siege powers ----------
 // After every boss the player picks 1 of 3. Powers last until the run ends.
 const POWERS = {                      // max: how many times it can be picked, text: what one more pick does
@@ -1875,7 +2088,7 @@ function takePower(id) {
   else S.powers[id] = power(id) + 1;
   S.hp += stat('health') - before;    // more health also fills up right away
   // Save the pick at once. A boss that would be fought again after closing the game gives its pick again, so that one waits for the next wave.
-  if (siege.run?.picks > 0) { siege.run.picks--; siege.run.powers = { ...S.powers }; siege.run.hp = S.hp; saveSiege(); }
+  if (!S.practice && siege.run?.picks > 0) { siege.run.picks--; siege.run.powers = { ...S.powers }; siege.run.hp = S.hp; saveSiege(); }
   sfx('level'); banner = { text: POWERS[id].name + '!', life: 1.5 };
   sendStat('design', 'siege:power:' + id);
   showHeld();
@@ -1931,10 +2144,10 @@ function powerTick(dt) {
   for (const e of enemies) if (e.chill > 0) e.chill -= dt;
   if (S.picks > 0 && (S.pickIn -= dt) <= 0) openPick();
 }
-const chillOf = e => siegeRun && e.chill > 0 ? 1 - power('chill') * .2 * (e.boss ? .5 : 1) : 1;
+const chillOf = e => siegeRun && e.frozen > 0 ? 0 : siegeRun && e.chill > 0 ? 1 - power('chill') * .2 * (e.boss ? .5 : 1) : 1;
 function drawPowers() {
   if (!siegeRun) return;
-  for (const b of S.booms) { ctx.globalAlpha = b.life; disc(b.x, b.y, 62 * (1 - b.life * .6), 'rgba(255,150,40,.45)'); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4 * b.life; ctx.beginPath(); ctx.arc(b.x, b.y, 62 * (1 - b.life * .6), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
+  for (const b of S.booms) { ctx.globalAlpha = b.life; disc(b.x, b.y, (b.r || 62) * (1 - b.life * .6), 'rgba(255,150,40,.45)'); ctx.strokeStyle = '#ffe27a'; ctx.lineWidth = 4 * b.life; ctx.beginPath(); ctx.arc(b.x, b.y, (b.r || 62) * (1 - b.life * .6), 0, TAU); ctx.stroke(); ctx.globalAlpha = 1; }
   if (power('guard') && (S.guardIn <= 0 || S.guardPop > 0)) {
     const r = towerSize() + 9 + S.guardPop * 14, a = S.guardIn <= 0 ? .75 + .2 * Math.sin(S.time * 4) : S.guardPop;
     ctx.fillStyle = `rgba(90,150,255,${a * .16})`; ctx.strokeStyle = `rgba(150,200,255,${a})`; ctx.lineWidth = 3;
@@ -1945,7 +2158,7 @@ function drawPowers() {
 // ---------- Loading screens ----------
 const TIPS = {
   battle: ['Upgrades bought in battle last for that battle. Armory upgrades last forever.', 'Bigger mobs pay more.', 'Red mobs drop rubies, green drop emeralds and blue drop sapphires.', 'You can replay beaten levels to earn more for the Armory.', 'More range lets your tower start shooting sooner.', 'Armory upgrades also level up your tower.'],
-  siege: ['Tap a Dustling and your tower shoots it first.', 'Ghosts can\'t be shot until they get close.', 'A skeleton\'s shield blocks 3 hits.', 'Shamans heal the mobs around them.', 'Bombers blow up when they reach your tower.', 'Beat a boss to pick a power.', 'Waves that take too long make the mobs furious.', 'Merge 3 of the same relic into a better one.']
+  siege: ['Tap a Dustling and your tower shoots it first.', 'Ghosts can\'t be shot until they get close.', 'A skeleton\'s shield blocks 3 hits.', 'Shamans heal the mobs around them.', 'Bombers blow up when they reach your tower.', 'Beat a boss to pick a power.', 'Waves that take too long make the mobs furious.', 'Merge 3 relics from the same slot and color into a better one.', 'Try different relics on your tower. Some work great together.']
 };
 const BOSS_TIPS = { summon: 'calls slimes to help him.', rage: 'runs faster when he is hurt.', heal: 'slowly heals himself.', shield: 'sometimes hides behind a shield.', split: 'splits when he is hurt.' };
 let loading = null;                   // the loading screen that is up now, if any
@@ -1954,10 +2167,11 @@ function openLoading(kind) {
   loading = { kind, at: performance.now(), for: kind === 'app' ? 1700 : 1500, done: 0, of: 1 };
   if (kind === 'app') return;
   if (ground.world !== worldNow()) paintGround();
-  $('load-top').textContent = kind === 'siege' ? 'The Siege' : 'Level ' + S.level;
-  $('load-sub').textContent = kind === 'siege' ? 'Wave ' + wave : worldOf(S.level).name;
+  $('load-top').textContent = S.training ? 'Training' : kind === 'siege' ? 'The Siege' : 'Level ' + S.level;
+  $('load-sub').textContent = S.training ? 'Learn the basics' : S.practice ? 'Practice run' : kind === 'siege' ? 'Wave ' + wave : worldOf(S.level).name;
   $('load-boss').textContent = kind === 'siege' ? (siege.best ? 'Best wave: ' + siege.best : 'How far can you get?') : 'Boss: ' + b.name;
   $('load-tip').textContent = b && Math.random() < .5 ? b.name + ' ' + BOSS_TIPS[b.power] : pick2(TIPS[kind]);
+  if (S.training) { $('load-boss').textContent = ''; $('load-tip').textContent = 'Follow the arrows!'; }
   loading.boss = b && { x: 0, y: -1, r: 62, kind: worldOf(S.level).kind, color: LOOT[b.loot].slime, boss: true, power: b.power, name: b.name, wobble: 0, flash: 0, lunge: 0, hp: 1, maxHp: 1, shield: 0 };
   $('loading').className = kind; $('loading').hidden = false;
   drawLoading(0);
@@ -2108,7 +2322,7 @@ function dots() {                     // a dot on a tab means something is ready
     || ms.some(m => open(m.id) && (daily.count[m.id] || 0) >= m.goal) || (open('all') && ms.every(m => !open(m.id))));
   const open_ = siegeOpen();
   $('siege-lock').setAttribute('href', open_ ? '#i-siege' : '#i-lock'); $('siege-tab').classList.toggle('shut', !open_);
-  $('dot-siege').hidden = !(open_ && (siege.dust >= DUST_PER_RELIC || mergesReady() || !siege.seen));
+  $('dot-siege').hidden = !(open_ && (siege.dust >= DUST_PER_RELIC || mergesReady() || siege.lesson === 0));
   const ev = eventNow();
   $('event-pill').innerHTML = `${iconSvg(ev.color ?? ev.icon)}<span class="two-lines"><b>${ev.name}</b><small>${eventLeft()} left</small></span>`;
 }
@@ -2118,12 +2332,12 @@ function drawPage() {
   if (screen_ === 'siege') drawSiege();
   if (screen_ === 'daily') { drawDaily(); $('tiers').scrollLeft = at ?? Math.max(0, seasonTier() - 1) * 78; }
   dots();
-  if (screen_ === 'siege') { weekResult(); if (!siege.seen && $('pop').hidden) { siege.seen = true; saveSiege(); howSiege(); } }
+  if (screen_ === 'siege') { weekResult(); if (!siege.seen) { siege.seen = true; saveSiege(); } }
 }
 function pageAction(b) {
   newDay();
   const act = b.dataset.do, id = b.dataset.id;
-  if (screen_ === 'siege') return siegeAction(act);
+  if (screen_ === 'siege') return siegeAction(act, id);
   if (act === 'free' && daily.ads < FREE_ADS) return watchAd(() => { newDay(); daily.ads++; saveDaily(); give({ gems: FREE_GEMS }); drawPage(); }, 'free_gems');
   if (act === 'trade') { const t = TRADES[b.dataset.i]; if (wallet.gems >= t.gems) { wallet.gems -= t.gems; give({ [b.dataset.k]: t.gives }); } }
   if (act === 'real') return buyReal(id);
@@ -2181,6 +2395,7 @@ if (ANALYTICS.gameKey) {
   document.head.append(lib);
 }
 function logBattle(result) {          // 'Complete', 'Fail' or 'Quit'
+  if (S.training || S.practice) return;
   if (siegeRun) { play.seconds += S.time - (S.logged || 0); S.logged = S.time; store(PLAY, play); sendStat('design', 'siege:wave_' + S.wave); return; }
   play.seconds += S.time - (S.logged || 0); S.logged = S.time;
   if (result === 'Complete') play.wins++;
@@ -2211,44 +2426,231 @@ function openHelp() {
 }
 
 // ---------- Tutorial ----------
+// A short training battle teaches the fight, then comes one trip to the Armory and a look at the home screen.
 // Each lesson waits for its moment, points at something, then moves on.
-const DONE = 99;
-let lesson = store('tower-tutorial') ?? (cleared || permTotal() ? DONE : 0), tip = null;
+const DONE = 99, TUTORIAL = 'tower-tutorial-2', old_ = store('tower-tutorial');
+let lesson = store(TUTORIAL) ?? (cleared || permTotal() || old_ ? DONE : 0), tip = null;
 const canBuy = () => KEYS.find(k => perm[k] < PERM_MAX && wallet[permLoot(k)] >= permCost(k));
-// The upgrade tabs and cards, highlighted together
-const upgradeArea = { getBoundingClientRect() { const a = $('tabs').getBoundingClientRect(), b = $('cards').getBoundingClientRect(); return { left: a.left, top: a.top, width: a.width, height: b.bottom - a.top }; } };
-// One upgrade screen: tap its tab (Attack is already open), then read what each upgrade does.
-// Defense is taught in level 2 and Special in level 3, or a bit later for players stuck on level 1.
-function tour(name, title, from, list, end) {
-  const inBattle = () => screen_ === 'battle' && S.time > .6 && (S.level >= from || play.battles >= from * 2);
-  const read = { when: inBattle, before: () => openTab(name), at: () => upgradeArea, html: `<b>${title}</b><ul>${list.map(([k, v]) => `<li><b>${k}:</b> ${v}</li>`).join('')}</ul>${end ?? ''}` };
-  return name === 'attack' ? [read] : [{ when: inBattle, at: () => document.querySelector(`#tabs [data-cat=${name}]`), tap: true, text: `Now tap ${title}.` }, read];
-}
+const TRAIN_PRIZE = { rubies: 12, sapphires: 18, emeralds: 12 };     // pays for 4 upgrades: enough for tower level 2
+const part = n => () => screen_ === 'battle' && S.training && S.part === n;
+const top_ = k => () => { openTab(UPGRADES[k].cat); S.coins = Math.max(S.coins, costOf(k)); };
+const card = k => () => document.querySelector(`#cards [data-key=${k}]`);
+const tab = c => () => document.querySelector(`#tabs [data-cat=${c}]`);
+const nav = n => () => document.querySelector(`#nav [data-go=${n}]`);
+const go = n => () => { S.part = n; S.wait = 0; };
 const LESSONS = [
-  { when: () => screen_ === 'home', at: () => $('start'), tap: true, text: 'Slimes are coming! Tap Start battle.' },
-  { when: () => screen_ === 'battle' && S.time > .5, at: 'ring', text: 'This is your tower. It shoots any slime that enters the ring.' },
-  { when: () => screen_ === 'battle' && S.coins >= costOf('damage'), before: () => openTab('attack'), at: () => document.querySelector('[data-key=damage]'), tap: true, text: 'Yellow slimes drop coins. Tap Damage to make your tower hit harder.' },
-  ...tour('attack', 'Attack', 1, [['Damage', 'each shot hits harder'], ['Attack speed', 'shoots faster'], ['Critical hit', 'chance of triple damage'], ['Range', 'makes the ring bigger']]),
-  { when: () => screen_ === 'battle' && S.wave >= 2, at: () => $('clock'), text: 'Beat 10 waves, then the boss, to win the level.' },
-  { id: 'armory', when: () => screen_ === 'home' && canBuy(), at: () => document.querySelector('[data-go=perm]'), tap: true, text: 'You brought back treasure! Tap Armory to spend it.' },
-  { when: () => screen_ === 'perm', before: () => { const k = canBuy(); if (k) openTab(UPGRADES[k].cat); }, at: () => $('tl'), text: 'Upgrades here are permanent. Buy enough and your whole tower levels up!' },
-  ...tour('defense', 'Defense', 2, [['Max health', 'your tower can take more'], ['Repair', 'heals over time'], ['Armor', 'slimes hurt you less'], ['Thorns', 'hurts slimes that hit you']]),
-  ...tour('special', 'Special', 3, [['Coin bonus', 'chance of extra coins'], ['Multishot', 'chance to fire extra bolts'], ['Frost ring', 'slows slimes in the ring'], ['Shockwave', 'pushes slimes back']], 'Keep spending your coins as you fight!')
+  { when: () => screen_ === 'home', at: () => $('start'), tap: true, text: 'Welcome! Let\'s do a quick training. Tap Start battle.' },
+  { when: part(0), at: 'ring', html: '<b>Your tower</b><br>It shoots mobs that enter the ring. If its health runs out, you lose.', after: go(1) },
+  { when: part(2), before: top_('damage'), at: card('damage'), tap: true, html: '<b>Attack</b><br>Mobs drop coins. Spend them here to hit harder, shoot faster and reach further. Tap Damage!', after: go(3) },
+  { when: part(4), at: tab('defense'), tap: true, text: 'Mobs are hitting your tower! Tap Defense.' },
+  { when: part(4), before: top_('health'), at: card('health'), tap: true, html: '<b>Defense</b><br>More health, repairs, armor and thorns that hurt attackers. Tap Max health!', after: go(5) },
+  { when: part(6), at: tab('special'), tap: true, text: 'Here comes a swarm! Tap Special.' },
+  { when: part(6), before: top_('wave'), at: card('wave'), tap: true, html: '<b>Special</b><br>Extra coins, extra bolts, slower mobs and a blast that pushes them back. Tap Shockwave!', after: () => { go(7)(); waveTimer = .4; } },
+  { when: part(9), at: () => $('bank'), html: '<b>Treasure</b><br>Coins are gone when a battle ends. Rubies, sapphires and emeralds are yours to keep, so look for mobs in those colors!', after: go(10) },
+  { when: part(10), at: () => $('clock'), html: '<b>Bosses</b><br>Real levels have 10 waves, then a boss. Here\'s a small one to practice on!', after: go(11) },
+  // --- after the training battle
+  { id: 'armory', skip: () => screen_ === 'perm' || !canBuy(), when: () => screen_ === 'home', at: nav('perm'), tap: true, text: 'You have treasure to spend. Tap Armory.' },
+  { skip: () => wallet.rubies < permCost('damage') || perm.damage >= PERM_MAX, when: () => screen_ === 'perm', before: () => openTab('attack'), at: card('damage'), tap: true, html: '<b>Armory</b><br>Upgrades here last forever. Rubies pay for Attack, sapphires for Defense and emeralds for Special. Tap Damage!' },
+  { skip: () => screen_ !== 'perm' || S.tl > 1, when: () => screen_ === 'perm', at: () => $('tl'), html: '<b>Tower level</b><br>Every upgrade fills this bar. You can afford 3 more in Defense and Special. Buy them to reach level 2!' },
+  { skip: () => screen_ === 'home', when: () => screen_ === 'perm' && !canBuy(), wait: 1.6, at: nav('home'), tap: true, text: 'Great, your tower is stronger! Tap Battle.' },
+  { when: () => screen_ === 'home', at: () => $('picker'), html: '<b>100 levels</b><br>Beat a level to open the next one. Stuck? Replay old levels for more treasure.' },
+  { when: () => screen_ === 'home', at: () => $('nav'), html: '<ul><li><b>Shop:</b> free gems, skins and trades</li><li><b>Daily:</b> missions and rewards</li><li><b>Siege:</b> endless waves, opens when you beat level 10</li></ul>' },
+  { when: () => screen_ === 'home', at: () => $('start'), tap: true, text: 'That\'s everything. Now for the real thing! Tap Start battle.' }
 ];
-function setLesson(n) {
-  lesson = n; tip = null; $('tip').hidden = true;
-  store('tower-tutorial', n);
+const TRAINED = LESSONS.findIndex(l => l.id === 'armory');
+const training = () => lesson < TRAINED;
+
+function startTraining() {            // everyone trains with a brand-new tower
+  Object.assign(S, { training: true, part: 0, wait: 0, level: 1, base: Object.fromEntries(KEYS.map(k => [k, 0])), tl: 1 });
+  S.hp = stat('health'); waveTimer = 1e9;
 }
-function finishLesson() { sendStat('design', 'tutorial:step_' + (lesson + 1)); setLesson(lesson + 1 >= LESSONS.length ? DONE : lesson + 1); }
+function trainMobs(n, size, loot, far, more, spread = TAU) {
+  const from = rand(0, TAU);
+  for (let i = 0; i < n; i++) {
+    const e = spawnEnemy(SIZES[size], Array.isArray(loot) ? loot[i % loot.length] : loot), a = from + spread * i / n;
+    Object.assign(e, { x: Math.cos(a) * far, y: Math.sin(a) * far, ...more }); e.maxHp = e.hp;
+  }
+}
+function trainWaves(dt) {             // runs the training battle one part at a time
+  S.wait += dt; S.wave = Math.max(1, S.wave);
+  S.hp = Math.max(S.hp, stat('health') * .3);     // nobody loses the training
+  const clear = !enemies.length, next = n => { S.part = n; S.wait = 0; }, say = t => { banner = { text: t, life: 1.4 }; };
+  if (S.part === 1) { if (!S.sent) { S.sent = 1; trainMobs(4, 0, 'coins', 185, { speed: 55 }); } else if (clear) next(2); }
+  if (S.part === 3) {
+    if (S.sent < 2) { S.sent = 2; trainMobs(4, 1, 'coins', 175, { speed: 105, hp: 34, damage: 9 }); }
+    else if (S.hp < stat('health') * .8 || clear) next(4);
+  }
+  if (S.part === 5 && clear && S.wait > .8) { next(6); say('Swarm!'); trainMobs(14, 0, 'coins', 128, { speed: 34, hp: 10, damage: 2 }); }
+  if (S.part === 7 && clear) { next(8); trainMobs(3, 1, ['rubies', 'sapphires', 'emeralds'], 185, { speed: 50, hp: 14 }); }
+  if (S.part === 8 && clear && S.wait > .7) next(9);
+  if (S.part === 11 && !boss) {
+    sfx('boss'); say('Boss: ' + bossOf(1).name); spawnBoss();
+    const a = -Math.PI / 2; Object.assign(boss, { x: Math.cos(a) * 190, y: Math.sin(a) * 190, hp: boss.hp * .6, speed: 26, damage: 8 }); boss.maxHp = boss.hp;
+  }
+}
+function winTraining() {
+  S.over = S.won = true;
+  for (const e of enemies) burst(e.x, e.y, e.color, e.boss ? 70 : 10);
+  enemies = []; shots = []; sfx('win');
+  setLesson(TRAINED); sendStat('design', 'tutorial:trained');
+  const battle = S;
+  setTimeout(() => {
+    if (S !== battle) return;
+    popup('Training complete!', owned.trained ? '<p>You\'re ready for the real battles.</p>' : `<p>Here\'s some treasure to start with.</p>${bigPrize(TRAIN_PRIZE)}`, [[owned.trained ? 'Great' : 'Collect', () => { trainPrize(); restart(); openTab('attack'); show(canBuy() ? 'perm' : 'home'); }]]);
+  }, 1100);
+}
+function trainPrize() {               // once per player, also for those who skip
+  if (owned.trained) return;
+  owned.trained = true; saveOwned(); give(TRAIN_PRIZE);
+}
+function skipTutorial() {
+  if (siegeTour()) {                  // the starting dust is theirs either way
+    sendStat('design', 'siege_tutorial:skipped'); setLesson(DONE);
+    if (!siege.gift && !siege.again) { siege.gift = 2; siege.dust += 30; saveSiege(); }
+    if (S.practice && screen_ === 'battle') { siegeRun = false; restart(); show('siege'); } else if (screen_ === 'siege') drawPage();
+    return;
+  }
+  sendStat('design', 'tutorial:skipped'); setLesson(DONE); trainPrize();
+  if (S.training && screen_ === 'battle') { restart(); show('home'); }
+}
+function setLesson(n) {
+  tip = null; $('tip').hidden = true;
+  if (siegeTour()) { siege.lesson = n; return saveSiege(); }
+  lesson = n; store(TUTORIAL, n);
+}
+function finishLesson() {
+  const list = course(), n = at_(), l = list[n];
+  sendStat('design', (list === LESSONS ? 'tutorial' : 'siege_tutorial') + ':step_' + (n + 1)); setLesson(n + 1 >= list.length ? DONE : n + 1);
+  l.after?.();
+}
+let tipWait = 0;
+// ---------- Siege walkthrough ----------
+// First a guided practice run that shows every mob, a Dustling, a boss and a power. It costs no run and can't be lost.
+// Then a tour of the Siege pages, where the player makes, equips and merges their first relics.
+const spot = who => ({                // lets a tip point at something on the battlefield
+  getBoundingClientRect() { const b = $('game').getBoundingClientRect(), k = b.width / W, e = who() ?? { x: 0, y: 0, r: 20 }, r = e.r * 1.6 + 6; return { left: b.left + b.width / 2 + (e.x - r) * k, top: b.top + b.height / 2 + (e.y - r) * k, width: r * 2 * k, height: r * 2 * k }; },
+  click() { focus = who() ?? null; }
+});
+const show_ = kind => { const s = spot(() => enemies.find(e => kind === 'dust' ? e.dust : e.kind === kind)); return () => s; };
+const seconds = n => stat('damage') * stat('speed') * n;     // health that lasts about this long against this tower
+function startPractice() {
+  siegeRun = true; restart();
+  Object.assign(S, { practice: true, part: 0, wait: 0, wave: 1, rerolled: true });
+  openTab('attack'); show('battle'); openLoading('siege');
+}
+function practiceMob(kind, x, y, more) {
+  const e = spawnEnemy(SIZES[1], 'coins'), m = SIEGE_MOBS.find(m => m.kind === kind);
+  Object.assign(e, { kind, color: m.color ?? LOOT.coins.slime, r: 21, x, y, guard: kind === 'skeleton' ? 3 : 0, timer: .9, damage: 3, hp: seconds(1.3), speed: 26, ...more });
+  e.maxHp = more?.maxHp ?? e.hp;
+}
+function practiceWaves(dt) {
+  S.wait += dt; S.rage = 1; S.hp = Math.max(S.hp, stat('health') * .3);
+  const R = stat('range'), clear = !enemies.length, begin = (n, wave) => { S.part = n; S.wait = 0; if (wave) { S.wave = wave; banner = { text: 'Wave ' + wave, life: 1.2 }; sfx('wave'); } };
+  const then = n => { if (clear && S.wait > .5) begin(n, S.wave + 1); };
+  switch (S.part) {
+    case 1: for (let i = 0; i < 10; i++) { const e = spawnEnemy(SIZES[i % 2], 'coins'), a = i / 10 * TAU; Object.assign(e, { x: Math.cos(a) * (R + 20), y: Math.sin(a) * (R + 20), hp: seconds(.3), speed: 42, damage: 2 }); e.maxHp = e.hp; } begin(2); break;
+    case 2: then(3); break;
+    case 3: practiceMob('skeleton', -R * .75, -R * .5); begin(4); break;            // 5: the tip about it, then 6 until it's beaten
+    case 4: if (S.wait > .5) begin(5); break;
+    case 6: then(7); break;
+    case 7: practiceMob('ghost', R * .7, -R * .55, { speed: 38 }); begin(8); break;
+    case 8: if (S.wait > .5) begin(9); break;
+    case 10: then(11); break;
+    case 11: practiceMob('bomber', -R * .8, R * .55, { speed: 62, hp: seconds(1.1) }); begin(12); break;
+    case 12: if (S.wait > .35) begin(13); break;
+    case 14: then(15); break;
+    case 15: practiceMob('shaman', R * .62, -R * .6, { speed: 5, hp: seconds(1.6) }); for (const [x, y] of [[-38, 22], [2, 46], [36, 30]]) practiceMob(null, R * .62 + x, -R * .6 + y, { r: 15, speed: 14, hp: seconds(.5), maxHp: seconds(1.1) }); begin(16); break;
+    case 16: if (S.wait > .5) begin(17); break;
+    case 18: then(19); break;
+    case 19: spawnDustling(); Object.assign(enemies.at(-1), { x: -R * .8, y: -R * .5, vx: 1, vy: .08, path: R * 1.7, speed: 34, hp: seconds(1.2), maxHp: seconds(1.2), dust: 3 }); begin(20); break;
+    case 20: if (S.wait > .6) begin(21); break;
+    case 22: if (clear) begin(S.dust ? 23 : 19); break;                              // got away? another one comes
+    case 23: if (S.wait > .9) { begin(24); S.wave = 10; } break;
+    case 25: if (!S.met) {
+      S.met = true; sfx('boss'); const b = siegeBoss(10); banner = { text: 'Boss: ' + b.name, life: 1.8 }; spawnBoss(b);
+      Object.assign(boss, { x: 0, y: -R - 35, hp: seconds(4), speed: 28, damage: 5 }); boss.maxHp = boss.hp;
+    } else if (!boss && clear && !S.picks) begin(26); break;
+    case 26: if (S.wait > .8) begin(27); break;
+  }
+}
+function endPractice() {
+  siegeRun = false; restart(); show('siege');
+  if (siege.gift || siege.again) return;
+  siege.gift = 1; siege.dust += 30; saveSiege(); drawPage(); sfx('prize');
+  popup('Practice complete!', `<div class="found"><div class="relic"><div class="gem">${DUST_SVG}</div><b>30</b><small>Relic dust</small></div></div><p>Now let's turn that dust into relics.</p>`, [['Collect']]);
+}
+
+const onSiege = view => () => screen_ === 'siege' && siegeView === view;
+const find = q => () => $('siege').querySelector(q);
+const bring = q => () => find(q)()?.scrollIntoView({ block: 'center' });
+const top__ = () => { $('siege').scrollTop = 0; };
+// A relic that has 2 others to go with it. The one on the tower comes first, since it can't be used up.
+function keepTile() {
+  const all = bag(), m = all.filter(m => m.k < 5 && all.filter(x => x !== m && x.slot === m.slot && x.k === m.k && !x.worn).length > 1).sort((a, b) => b.worn - a.worn)[0];
+  return m && $('siege').querySelector(`.tiles [data-id="${m.key}"]`);
+}
+const noMerge = () => siege.again || !altar.length && !mergesReady();
+const again = () => siege.again, first = () => !siege.again;     // looking around again doesn't touch your relics
+const drill = n => () => screen_ === 'battle' && S.practice && S.part === n;
+const SIEGE_LESSONS = [
+  { when: () => screen_ === 'home', at: nav('siege'), tap: true, html: '<b>The Siege is open!</b><br>You\'re ready for the biggest battle of all. Tap Siege.' },
+  { id: 'practice', when: onSiege('main'), before: top__, at: find('.hero'), html: '<b>Welcome to the Siege</b><br>Survive as many waves as you can. Let\'s do a practice run first, so you know what\'s coming.', after: startPractice },
+  { when: drill(0), at: () => $('clock'), html: '<b>Endless waves</b><br>There\'s no last wave here. Each one is tougher than the one before.', after: go(1) },
+  { when: drill(5), at: show_('skeleton'), html: '<b>Skeleton</b><br>Its shield blocks the first 3 hits.', after: go(6) },
+  { when: drill(9), at: show_('ghost'), html: '<b>Ghost</b><br>Your tower can\'t shoot it until it gets close.', after: go(10) },
+  { when: drill(13), at: show_('bomber'), html: '<b>Bomber</b><br>It\'s fast and explodes when it reaches your tower.', after: go(14) },
+  { when: drill(17), at: show_('shaman'), html: '<b>Shaman</b><br>It keeps healing the mobs around it.', after: go(18) },
+  { when: drill(21), at: show_('dust'), tap: true, html: '<b>Dustling</b><br>It won\'t attack. It runs away with relic dust! Tap it so your tower shoots it first.', after: go(22) },
+  { when: drill(24), at: () => $('clock'), html: '<b>Bosses</b><br>Let\'s skip to wave 10. A boss comes every 10 waves, and the giant Siege Lord every 50. Beat one to pick a power!', after: go(25) },
+  { when: drill(27), at: () => $('held'), html: '<b>Powers</b><br>Your powers show here. They last until the run ends, and many get stronger if you pick them again.', after: go(28) },
+  { when: drill(28), at: () => $('clock'), html: '<b>Your score</b><br>A run ends when your tower falls. The wave you reach is your score, and every 10th wave you reach for the first time pays 10 gems.', after: () => endPractice() },
+  { id: 'pages', skip: () => again() || siege.gift === 2, when: onSiege('main'), before: bring('.forge'), at: find('.forge [data-do=make]'), tap: true, html: '<b>Make relics</b><br>10 dust makes 1 random grey relic. Tap Make!' },
+  { skip: first, when: onSiege('main'), before: bring('.forge'), at: find('.forge'), html: '<b>Make relics</b><br>10 dust makes 1 random grey relic.' },
+  { when: onSiege('main'), before: bring('.doors'), at: find('.doors [data-do=tower]'), tap: true, html: '<b>Your tower</b><br>Relics only work when they\'re on your tower, and only in the Siege. Take a look!' },
+  { when: onSiege('tower'), before: () => { slotOpen = 'desert'; drawPage(); top__(); }, at: find('.stage'), html: '<b>6 slots</b><br>Each slot takes only its own kind of relic. Tap a slot to see what fits.' },
+  { skip: () => again() || !find('.kinds [data-do=wear]')(), when: onSiege('tower'), before: bring('.kinds [data-do=wear]'), at: find('.kinds [data-do=wear]'), tap: true, html: '<b>Find your best mix</b><br>3 relics fit each slot, but you can only use 1. Tap Equip to swap.' },
+  { skip: first, when: onSiege('tower'), before: bring('.kinds'), at: find('.kinds'), html: '<b>Find your best mix</b><br>3 relics fit each slot, but you can only use 1.' },
+  { when: onSiege('tower'), before: top__, at: find('.to-merge'), tap: true, text: 'Relics can get much stronger. Tap Merge.' },
+  { skip: noMerge, when: onSiege('merge'), before: () => keepTile()?.scrollIntoView({ block: 'center' }), at: () => keepTile(), tap: true, html: '<b>Merging</b><br>First, tap the relic you want to keep.' },
+  { skip: noMerge, when: onSiege('merge'), before: bring('.tiles .fit'), at: find('.tiles .fit'), tap: true, text: 'Now tap one to use up. It must be the same slot and color.' },
+  { skip: noMerge, when: onSiege('merge'), before: bring('.tiles .fit'), at: find('.tiles .fit'), tap: true, text: 'And one more.' },
+  { skip: noMerge, when: onSiege('merge'), before: top__, at: find('[data-do=fuse]'), tap: true, text: '3 greys make 1 green. Tap Merge!' },
+  { when: onSiege('merge'), before: top__, at: find('.altar'), html: '<b>6 colors</b><br>Grey, Green, Blue, Purple, Legendary and Mythic. It always takes 3 from the same slot and color to go up one.' },
+  { when: onSiege('merge'), before: top__, at: find('.back'), tap: true, text: 'Now go back.' },
+  { id: 'league', when: onSiege('main'), before: bring('.league .rank'), at: find('.league .rank'), html: '<b>Your league</b><br>Your best wave each week counts. Finish in the top 7 to move up. Tap any player to see their relics.' },
+  { when: onSiege('main'), before: bring('.prizes-line'), at: find('.prizes-line'), html: '<b>Crowns</b><br>You can only win them in the league. A Crown goes on top of your tower and makes all your other relics stronger.' },
+  { when: onSiege('main'), before: top__, at: find('.runs'), html: '<b>Your runs</b><br>You get 3 free runs a day, 2 more for ads, and extra ones for gems. From wave 20 on, you can skip the easy waves.' },
+  { skip: again, when: onSiege('main'), before: top__, at: find('[data-do=run]'), tap: true, html: '<b>You\'re ready!</b><br>Time for a real run. Good luck!' }
+];
+const lessonAt = id => SIEGE_LESSONS.findIndex(l => l.id === id);
+siege.lesson ??= siege.seen ? DONE : 0;
+// Left halfway? The practice run or the page tour starts over.
+function rewindTour() {
+  const n = siege.lesson, a = lessonAt('practice'), b = lessonAt('pages'), c = lessonAt('league');
+  if (n > a && n < b) siege.lesson = a; else if (n > b && n < c) siege.lesson = b;
+}
+// Which tutorial is running: the main one first, later the one for the Siege.
+const siegeTour = () => lesson >= DONE && siegeOpen() && siege.lesson < DONE;
+const course = () => lesson < DONE ? LESSONS : siegeTour() ? SIEGE_LESSONS : null;
+const at_ = () => lesson < DONE ? lesson : siege.lesson;
+function siegeTourAgain(fresh) {      // fresh: like a new player, for testing
+  siege.again = !fresh; siege.lesson = fresh ? 0 : 1; if (fresh) siege.gift = 0;
+  saveSiege(); show(fresh ? 'home' : 'siege');
+}
+
 function teach() {                    // runs every frame until the tutorial is done
-  if (lesson >= DONE || !$('pop').hidden) return;
+  const list = course();
+  if (!list || !$('pop').hidden) return;
   if (!tip) {
-    // Players who lose early still learn about the Armory.
-    const armory = LESSONS.findIndex(l => l.id === 'armory');
-    if (lesson > 1 && lesson < armory && screen_ === 'home' && canBuy()) lesson = armory;
-    const l = LESSONS[lesson];
+    // Left the training halfway? It starts again from the home screen.
+    if (lesson && training() && screen_ === 'home') lesson = 0;
+    const l = list[at_()];
+    if (!l) return setLesson(DONE);
+    if (screen_ !== 'battle' && (list === LESSONS || l.when()) && l.skip?.()) return setLesson(at_() + 1);
     if (S.over && screen_ === 'battle' || paused || !$('help').hidden || !$('ad').hidden || !l.when()) return;
-    l.before?.();
+    if (l.wait && !tipWait) { tipWait = performance.now(); return; }
+    if (l.wait && performance.now() - tipWait < l.wait * 1000) return;
+    tipWait = 0; l.before?.();
     tip = l;
     if (l.html) $('tip-text').innerHTML = l.html; else $('tip-text').textContent = l.text; $('tip-ok').hidden = !!l.tap; $('tip').classList.toggle('tap', !!l.tap); $('tip').hidden = false;
   }
@@ -2256,7 +2658,7 @@ function teach() {                    // runs every frame until the tutorial is 
   if (tip.at === 'ring') {
     const f = $('field').getBoundingClientRect(), px = f.height / H, q = (stat('range') + 6) * px;
     box = { left: f.left + f.width / 2 - q, top: f.top + f.height / 2 - q, width: q * 2, height: q * 2 };
-  } else { const b = tip.at().getBoundingClientRect(); box = { left: b.left - 5, top: b.top - 5, width: b.width + 10, height: b.height + 10 }; }
+  } else { const target = tip.at(); if (!target) { if (performance.now() - (tip.lost ??= performance.now()) > 1500) { tip.lost = undefined; setLesson(at_() + 1); } return; } tip.lost = undefined; const b = target.getBoundingClientRect(); box = { left: b.left - 5, top: b.top - 5, width: b.width + 10, height: b.height + 10 }; }
   const hole = $('tip-hole').style, below = box.top + box.height / 2 < innerHeight / 2;
   hole.left = box.left + 'px'; hole.top = box.top + 'px'; hole.width = box.width + 'px'; hole.height = box.height + 'px';
   hole.borderRadius = tip.at === 'ring' ? '50%' : '16px';
@@ -2273,6 +2675,8 @@ function teach() {                    // runs every frame until the tutorial is 
 // ---------- Screens ----------
 let screen_ = 'home', paused = false;
 function show(name) {
+  siegeView = 'main'; altar = [];
+  if (name === 'siege') rewindTour();
   screen_ = document.body.dataset.screen = name;
   $('over').hidden = true;
   setPaused(false);
@@ -2304,13 +2708,16 @@ function showOver() {
     : boss ? `So close! ${bossOf(S.level).name} had ${Math.max(1, Math.ceil(boss.hp / boss.maxHp * 100))}% health left.`
     : `You reached wave ${Math.max(1, S.wave)} of level ${S.level}.${S.wave >= 8 ? ' The boss was almost here!' : ''}`;
   $('again').textContent = S.won ? (last ? 'Play again' : 'Next level') : 'Try again';
+  if (S.opened && S.level === SIEGE.opens && siege.lesson === 0) {     // next stop: the Siege
+    $('again').hidden = true; $('leave').textContent = 'Continue'; $('result').textContent = 'Something big just opened. Head home to see it!';
+  }
   // After a win, leave a moment to see the boss burst.
   setTimeout(() => { if (S === battle && screen_ === 'battle') { $('over').hidden = false; if (S.won) openChest(); } }, S.won ? 1300 : 0);
 }
 function beginBattle() { play.battles++; store(PLAY, play); sendStat('level', 'Start', S.level); }
 function restart() {
   S.powers = {};
-  focus = null;
+  focus = null; if (siegeRun) S.gear = myGear();
   S = newBattle(); boss = null; waveBreak = .6; banner = { text: '', life: 0 }; tower.angle = -Math.PI / 2; ringGlow = 0;
   enemies = []; shots = []; bits = []; floats = [];
   spawnTimer = .2; waveTimer = stat('wave') || 15; wavePulse = 0;
@@ -2342,11 +2749,11 @@ for (const id of ['shop', 'daily', 'siege']) $(id).addEventListener('click', e =
 $('again').addEventListener('click', () => { if (siegeRun) return startSiege(); if (S.won) chosen = Math.min(CFG.levels, S.level + 1); restart(); openTab('attack'); beginBattle(); openLoading('battle'); });
 $('lv-down').addEventListener('click', () => pickLevel(chosen - 1));
 $('lv-up').addEventListener('click', () => pickLevel(chosen + 1));
-$('start').addEventListener('click', () => { siegeRun = false; restart(); openTab('attack'); show('battle'); beginBattle(); openLoading('battle'); });
-$('nav').addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (!t || t.dataset.go === screen_) return; if (t.dataset.go === 'siege' && !siegeOpen()) { toast(`Siege opens at level ${SIEGE.opens}`); return; } show(t.dataset.go); });
+$('start').addEventListener('click', () => { siegeRun = false; restart(); if (training()) startTraining(); openTab('attack'); show('battle'); if (!S.training) beginBattle(); openLoading('battle'); });
+$('nav').addEventListener('click', e => { const t = e.target.closest('[data-go]'); if (!t || t.dataset.go === screen_) return; if (t.dataset.go === 'siege' && !siegeOpen()) { toast(`Beat level ${SIEGE.opens} to open the Siege`); return; } show(t.dataset.go); });
 $('pause').addEventListener('click', () => { if (!S.over) setPaused(true); });
 $('resume').addEventListener('click', () => setPaused(false));
-$('quit').addEventListener('click', () => { logBattle('Quit'); if (siegeRun) { siege.run = null; saveSiege(); } goHome(); });
+$('quit').addEventListener('click', () => { logBattle('Quit'); if (siegeRun && !S.practice) { siege.run = null; saveSiege(); } goHome(); });
 $('help-open').addEventListener('click', openHelp);
 $('help-close').addEventListener('click', () => { $('help').hidden = true; });
 $('fb-stars').addEventListener('click', e => { const b = e.target.closest('button'); if (b) rate([...$('fb-stars').children].indexOf(b) + 1); });
@@ -2360,7 +2767,7 @@ $('fb-copy').addEventListener('click', async () => {
 $('fb-mail').addEventListener('click', () => { $('fb-mail').href = 'mailto:' + EMAIL + '?subject=' + encodeURIComponent('Tower Turmoil feedback') + '&body=' + encodeURIComponent(report()); });
 $('replay').addEventListener('click', () => { $('help').hidden = true; setLesson(0); show('home'); });
 $('tip-ok').addEventListener('click', e => { e.stopPropagation(); finishLesson(); });
-$('tip-skip').addEventListener('click', e => { e.stopPropagation(); sendStat('design', 'tutorial:skipped'); setLesson(DONE); });
+$('tip-skip').addEventListener('click', e => { e.stopPropagation(); skipTutorial(); });
 $('tip').addEventListener('click', e => {
   const b = tip?.box;
   const onTarget = tip && e.clientX >= b.left && e.clientX <= b.left + b.width && e.clientY >= b.top && e.clientY <= b.top + b.height;
@@ -2378,7 +2785,7 @@ function frame(now) {
   last = now;
   if (ground.world !== worldNow()) paintGround();
   if (screen_ === 'home' || screen_ === 'perm') drawHome(dt);
-  else if (screen_ !== 'battle') {}
+  else if (screen_ !== 'battle') { if (screen_ === 'siege') { S.time += dt; drawStages(); } }
   else {
     if (!loading && !paused && !tip && $('ad').hidden && $('pop').hidden) {
       if (fast && !canSpeed()) setFast(false);
